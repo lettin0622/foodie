@@ -1,0 +1,2295 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>淡江美食 AI 雷達 🍜✨</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts: 完整繁體中文 Noto Sans TC + 圓潤英數 Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Nunito"', '"Noto Sans TC"', '"PingFang TC"', '"Microsoft JhengHei"', '"Heiti TC"', 'sans-serif'],
+            display: ['"Nunito"', '"Noto Sans TC"', '"PingFang TC"', '"Microsoft JhengHei"', 'sans-serif'],
+          },
+          colors: {
+            macaron: {
+              pink: '#FF9AA2',
+              pinkLight: '#FFF0F2',
+              mint: '#88D8B0',
+              mintLight: '#EBF9F2',
+              yellow: '#FFD166',
+              yellowLight: '#FFF9E6',
+              blue: '#8ECAE6',
+              blueLight: '#EDF7FC',
+              purple: '#CDB4DB',
+              purpleLight: '#F6F0FA',
+              cream: '#FFFDF9',
+              ink: '#3D3447'
+            }
+          },
+          boxShadow: {
+            'cute': '0 6px 0 rgba(61, 52, 71, 0.14)',
+            'cute-sm': '0 3px 0 rgba(61, 52, 71, 0.14)',
+            'cute-pink': '0 6px 0 #E57A84',
+            'cute-mint': '0 6px 0 #66B890',
+            'cute-yellow': '0 6px 0 #D9A436',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* 全局鎖定完整繁中與圓潤英數字體 */
+    html {
+      font-size: 17px;
+    }
+
+    html, body, button, input, textarea, select, svg text {
+      font-family: "Nunito", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Heiti TC", sans-serif !important;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background-color: #FFFDF9;
+      background-image: radial-gradient(#FFD166 1.5px, transparent 1.5px), radial-gradient(#FF9AA2 1.5px, #FFFDF9 1.5px);
+      background-size: 36px 36px;
+      background-position: 0 0, 18px 18px;
+      color: #3D3447;
+      overflow-x: hidden;
+    }
+
+    /* 自訂可愛滑桿樣式 */
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      background: transparent;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 28px;
+      width: 28px;
+      border-radius: 50%;
+      background: #FF9AA2;
+      border: 4px solid #FFFFFF;
+      box-shadow: 0 3px 6px rgba(61, 52, 71, 0.25);
+      cursor: pointer;
+      margin-top: -10px;
+      transition: transform 0.15s ease;
+    }
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 10px;
+      cursor: pointer;
+      background: linear-gradient(90deg, #88D8B0 0%, #FFD166 50%, #FF9AA2 100%);
+      border-radius: 999px;
+    }
+
+    /* 按鈕彈跳回饋 */
+    .btn-bounce:active {
+      transform: translateY(4px);
+      box-shadow: none !important;
+    }
+
+    /* 飄浮動畫 */
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-5px) rotate(1.5deg); }
+    }
+    .animate-float {
+      animation: float 3.2s ease-in-out infinite;
+    }
+
+    /* 地圖區塊互動樣式 */
+    .map-zone {
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.22s ease, filter 0.22s ease;
+      cursor: pointer;
+      transform-box: fill-box;
+      transform-origin: center;
+      outline: none !important;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .map-zone:hover {
+      transform: scale(1.05);
+      filter: drop-shadow(0 6px 10px rgba(61, 52, 71, 0.16));
+    }
+    .map-zone:focus,
+    .map-zone:active {
+      outline: none !important;
+    }
+    .map-zone.active-zone {
+      transform: scale(1.04);
+      filter: drop-shadow(0 0 8px rgba(255, 209, 102, 0.95)) drop-shadow(0 5px 8px rgba(61, 52, 71, 0.2));
+    }
+    .map-zone.active-zone .zone-bg {
+      stroke: #FFFFFF;
+      stroke-width: 4.5px;
+    }
+    .map-zone .selected-badge {
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      transform: scale(0.75);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .map-zone.active-zone .selected-badge {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* 盲盒搖晃動畫 */
+    @keyframes gacha-shake {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-12deg) scale(1.1); }
+      40% { transform: rotate(12deg) scale(1.1); }
+      60% { transform: rotate(-9deg) scale(1.06); }
+      80% { transform: rotate(9deg) scale(1.06); }
+    }
+    .animate-gacha {
+      animation: gacha-shake 0.5s ease-in-out infinite;
+    }
+
+    /* 純原生彩帶慶祝動畫 */
+    @keyframes confetti-fall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(320px) rotate(720deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: 15%;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 60;
+      animation: confetti-fall 1.4s ease-out forwards;
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FFF0F2;
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #FF9AA2;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16">
+
+  <!-- 頂部可愛標題區 -->
+  <header class="pt-7 pb-5 px-4 sm:px-6 text-center relative">
+    <div class="max-w-6xl mx-auto bg-white/95 backdrop-blur-md border-4 border-macaron-ink rounded-[2.25rem] p-6 sm:p-8 shadow-cute relative overflow-hidden">
+      <div class="absolute -top-6 -left-6 w-24 h-24 bg-macaron-yellow rounded-full opacity-50"></div>
+      <div class="absolute -bottom-8 -right-6 w-28 h-28 bg-macaron-mint rounded-full opacity-50"></div>
+      
+      <div class="inline-flex items-center gap-2 bg-macaron-pinkLight border-2 border-macaron-pink text-macaron-ink px-5 py-1.5 rounded-full text-sm sm:text-base font-black mb-3 animate-float">
+        <span>🎓 TKU 淡江大學專屬覓食導航</span>
+      </div>
+      
+      <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-macaron-ink mb-2.5">
+        淡江美食 AI 雷達 <span class="inline-block">🍜✨</span>
+      </h1>
+      <p class="text-base sm:text-lg text-gray-600 font-bold">
+        跟著 3 步驟：先選生活圈 ➔ 挑條件 ➔ 讓 AI 推薦或抽今日盲盒！
+      </p>
+    </div>
+  </header>
+
+  <!-- 主要內容容器 -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 space-y-7">
+
+    <!-- ===================================================================== -->
+    <!-- STEP 1：想去哪個生活圈？                                              -->
+    <!-- ===================================================================== -->
+    <section class="bg-white border-4 border-macaron-ink rounded-[2.25rem] p-6 sm:p-8 shadow-cute">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5 border-b-2 border-dashed border-gray-200 pb-4">
+        <div class="flex items-center gap-3">
+          <span class="bg-macaron-yellow border-2 border-macaron-ink text-macaron-ink font-black px-3.5 py-1.5 rounded-xl text-base shadow-cute-sm">
+            STEP 1
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-black text-macaron-ink">
+            想去哪個生活圈覓食？
+          </h2>
+        </div>
+        <span id="currentZoneBadge" class="text-sm sm:text-base font-black bg-macaron-pinkLight border-2 border-macaron-ink px-4 py-1.5 rounded-full text-macaron-ink">
+          📍 目前已選：🌈 全區不拘
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+        
+        <!-- 左側 (6欄)：手繪風淡江周邊可愛地圖 -->
+        <div class="lg:col-span-6">
+          <div class="relative w-full max-w-[470px] mx-auto aspect-square bg-[#F4F9F4] border-4 border-macaron-ink rounded-[2rem] overflow-hidden p-2.5 shadow-inner">
+            <svg viewBox="0 0 400 400" class="w-full h-full select-none">
+              <path d="M 40 350 Q 150 280 200 200 T 360 60" fill="none" stroke="#E2E8F0" stroke-width="18" stroke-linecap="round"/>
+              <path d="M 60 120 Q 200 180 340 280" fill="none" stroke="#E2E8F0" stroke-width="14" stroke-linecap="round"/>
+              <path d="M 110 290 L 145 255" stroke="#CBD5E1" stroke-width="6" stroke-dasharray="4 4"/>
+              <text x="76" y="305" font-size="12" font-weight="800" fill="#64748B" transform="rotate(-35 76 305)">克難坡階梯</text>
+
+              <!-- 1. 北新路 -->
+              <g class="map-zone" data-map-zone="北新路" onclick="toggleZone('北新路')" tabindex="-1">
+                <rect class="zone-bg" x="24" y="24" width="158" height="84" rx="22" fill="#88D8B0" stroke="#3D3447" stroke-width="2.5"/>
+                <text x="103" y="61" text-anchor="middle" font-size="16" font-weight="900" fill="#3D3447">🛣️ 北新路</text>
+                <text x="103" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="#3D3447">連鎖 / 暖心家常</text>
+                <g class="selected-badge">
+                  <circle cx="174" cy="31" r="13" fill="#FFD166" stroke="#3D3447" stroke-width="2"/>
+                  <text x="174" y="36" text-anchor="middle" font-size="13" font-weight="900" fill="#3D3447">✓</text>
+                </g>
+              </g>
+
+              <!-- 2. 金雞母 -->
+              <g class="map-zone" data-map-zone="金雞母" onclick="toggleZone('金雞母')" tabindex="-1">
+                <rect class="zone-bg" x="212" y="42" width="164" height="86" rx="24" fill="#CDB4DB" stroke="#3D3447" stroke-width="2.5"/>
+                <text x="294" y="80" text-anchor="middle" font-size="16" font-weight="900" fill="#3D3447">🐔 金雞母社區</text>
+                <text x="294" y="103" text-anchor="middle" font-size="12" font-weight="700" fill="#3D3447">聚餐 / 咖啡 / 網美</text>
+                <g class="selected-badge">
+                  <circle cx="368" cy="49" r="13" fill="#FFD166" stroke="#3D3447" stroke-width="2"/>
+                  <text x="368" y="54" text-anchor="middle" font-size="13" font-weight="900" fill="#3D3447">✓</text>
+                </g>
+              </g>
+
+              <!-- 中心地標：淡江大學校園 -->
+              <g>
+                <circle cx="200" cy="200" r="64" fill="#FFFDF9" stroke="#3D3447" stroke-width="3" stroke-dasharray="6 4"/>
+                <circle cx="200" cy="200" r="54" fill="#FFE5EC"/>
+                <text x="200" y="194" text-anchor="middle" font-size="17" font-weight="900" fill="#3D3447">🏫 淡江大學</text>
+                <text x="200" y="216" text-anchor="middle" font-size="12" font-weight="800" fill="#E57A84">宮燈大道 / 商管</text>
+              </g>
+
+              <!-- 3. 大學城 -->
+              <g class="map-zone" data-map-zone="大學城" onclick="toggleZone('大學城')" tabindex="-1">
+                <rect class="zone-bg" x="14" y="152" width="120" height="90" rx="22" fill="#FFD166" stroke="#3D3447" stroke-width="2.5"/>
+                <text x="74" y="191" text-anchor="middle" font-size="16" font-weight="900" fill="#3D3447">🍱 大學城</text>
+                <text x="74" y="214" text-anchor="middle" font-size="12" font-weight="700" fill="#3D3447">高CP值 / 大份量</text>
+                <g class="selected-badge">
+                  <circle cx="126" cy="159" r="13" fill="#FF9AA2" stroke="#3D3447" stroke-width="2"/>
+                  <text x="126" y="164" text-anchor="middle" font-size="13" font-weight="900" fill="#3D3447">✓</text>
+                </g>
+              </g>
+
+              <!-- 4. 水源街 -->
+              <g class="map-zone" data-map-zone="水源街" onclick="toggleZone('水源街')" tabindex="-1">
+                <rect class="zone-bg" x="244" y="206" width="140" height="88" rx="24" fill="#FF9AA2" stroke="#3D3447" stroke-width="2.5"/>
+                <text x="314" y="245" text-anchor="middle" font-size="16" font-weight="900" fill="#3D3447">💧 水源街</text>
+                <text x="314" y="268" text-anchor="middle" font-size="12" font-weight="700" fill="#3D3447">一級戰區 / 宵夜</text>
+                <g class="selected-badge">
+                  <circle cx="376" cy="213" r="13" fill="#FFD166" stroke="#3D3447" stroke-width="2"/>
+                  <text x="376" y="218" text-anchor="middle" font-size="13" font-weight="900" fill="#3D3447">✓</text>
+                </g>
+              </g>
+
+              <!-- 5. 英專路 -->
+              <g class="map-zone" data-map-zone="英專路" onclick="toggleZone('英專路')" tabindex="-1">
+                <rect class="zone-bg" x="20" y="304" width="164" height="78" rx="22" fill="#8ECAE6" stroke="#3D3447" stroke-width="2.5"/>
+                <text x="102" y="339" text-anchor="middle" font-size="15" font-weight="900" fill="#3D3447">🏮 英專路夜市</text>
+                <text x="102" y="362" text-anchor="middle" font-size="12" font-weight="700" fill="#3D3447">下山逛街 / 小吃多</text>
+                <g class="selected-badge">
+                  <circle cx="176" cy="311" r="13" fill="#FFD166" stroke="#3D3447" stroke-width="2"/>
+                  <text x="176" y="316" text-anchor="middle" font-size="13" font-weight="900" fill="#3D3447">✓</text>
+                </g>
+              </g>
+
+              <!-- 6. 大田寮 -->
+              <g class="map-zone" data-map-zone="大田寮" onclick="toggleZone('大田寮')" tabindex="-1">
+                <rect class="zone-bg" x="206" y="316" width="174" height="70" rx="22" fill="#FFCAD4" stroke="#3D3447" stroke-width="2.5"/>
+                <text x="293" y="347" text-anchor="middle" font-size="15" font-weight="900" fill="#3D3447">🏘️ 大田寮</text>
+                <text x="293" y="369" text-anchor="middle" font-size="12" font-weight="700" fill="#3D3447">小火鍋 / 鴨血 / 宵夜</text>
+                <g class="selected-badge">
+                  <circle cx="372" cy="323" r="13" fill="#FFD166" stroke="#3D3447" stroke-width="2"/>
+                  <text x="372" y="328" text-anchor="middle" font-size="13" font-weight="900" fill="#3D3447">✓</text>
+                </g>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 右側 (6欄)：快捷區域點選按鈕群 + 區域特色小百科 -->
+        <div class="lg:col-span-6 space-y-5">
+          <div class="bg-macaron-blueLight/60 border-2 border-macaron-blue rounded-3xl p-5">
+            <p class="text-base font-black text-macaron-ink mb-3.5">
+              👆 點擊下方按鈕或左側地圖（支援複選，預設全區不拘）：
+            </p>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="zoneButtonsGroup">
+              <button type="button" data-zone-btn="全部" onclick="toggleZone('全部')" class="zone-pill active bg-macaron-ink text-white border-2 border-macaron-ink rounded-2xl py-3 px-3.5 font-black text-base shadow-cute-sm transition flex items-center justify-center gap-1.5">
+                <span>🌈</span><span>全區不拘</span>
+              </button>
+              <button type="button" data-zone-btn="水源街" onclick="toggleZone('水源街')" class="zone-pill bg-white hover:bg-macaron-pinkLight text-macaron-ink border-2 border-macaron-ink rounded-2xl py-3 px-3.5 font-black text-base transition flex items-center justify-center gap-1.5">
+                <span>💧</span><span>水源街</span>
+              </button>
+              <button type="button" data-zone-btn="大學城" onclick="toggleZone('大學城')" class="zone-pill bg-white hover:bg-macaron-yellowLight text-macaron-ink border-2 border-macaron-ink rounded-2xl py-3 px-3.5 font-black text-base transition flex items-center justify-center gap-1.5">
+                <span>🍱</span><span>大學城</span>
+              </button>
+              <button type="button" data-zone-btn="北新路" onclick="toggleZone('北新路')" class="zone-pill bg-white hover:bg-macaron-mintLight text-macaron-ink border-2 border-macaron-ink rounded-2xl py-3 px-3.5 font-black text-base transition flex items-center justify-center gap-1.5">
+                <span>🛣️</span><span>北新路</span>
+              </button>
+              <button type="button" data-zone-btn="金雞母" onclick="toggleZone('金雞母')" class="zone-pill bg-white hover:bg-macaron-purpleLight text-macaron-ink border-2 border-macaron-ink rounded-2xl py-3 px-3.5 font-black text-base transition flex items-center justify-center gap-1.5">
+                <span>🐔</span><span>金雞母</span>
+              </button>
+              <button type="button" data-zone-btn="英專路" onclick="toggleZone('英專路')" class="zone-pill bg-white hover:bg-macaron-blueLight text-macaron-ink border-2 border-macaron-ink rounded-2xl py-3 px-3.5 font-black text-base transition flex items-center justify-center gap-1.5">
+                <span>🏮</span><span>英專路</span>
+              </button>
+              <button type="button" data-zone-btn="大田寮" onclick="toggleZone('大田寮')" class="zone-pill bg-white hover:bg-macaron-pinkLight text-macaron-ink border-2 border-macaron-ink rounded-2xl py-3 px-3.5 font-black text-base transition flex items-center justify-center gap-1.5">
+                <span>🏘️</span><span>大田寮</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="zoneInsightBox" class="bg-macaron-yellowLight/80 border-2 border-macaron-ink rounded-3xl p-5">
+            <div class="flex items-center gap-2 font-black text-base sm:text-lg text-amber-900 mb-1.5">
+              <span>🧭</span>
+              <span id="zoneInsightTitle">全區探索模式</span>
+            </div>
+            <p id="zoneInsightDesc" class="text-sm sm:text-base font-bold text-gray-700 leading-relaxed">
+              目前不限制區域！AI 會從水源街、大學城、北新路、金雞母、英專路與大田寮所有口袋名單中，幫你挑出最契合需求的美食。
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STEP 2：設定你的用餐需求                                              -->
+    <!-- ===================================================================== -->
+    <section class="bg-white border-4 border-macaron-ink rounded-[2.25rem] p-6 sm:p-8 shadow-cute">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6 border-b-2 border-dashed border-gray-200 pb-4">
+        <div class="flex items-center gap-3">
+          <span class="bg-macaron-mint border-2 border-macaron-ink text-macaron-ink font-black px-3.5 py-1.5 rounded-xl text-base shadow-cute-sm">
+            STEP 2
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-black text-macaron-ink">
+            設定你的用餐需求 <span class="text-base font-bold text-gray-500">（預設皆為不拘）</span>
+          </h2>
+        </div>
+        <button id="resetBtn" type="button" class="text-sm sm:text-base font-bold text-gray-600 hover:text-macaron-ink bg-gray-100 hover:bg-gray-200 px-4 py-2 rounded-xl transition">
+          🔄 重設為全不拘
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7">
+        
+        <!-- 左半部篩選 (7欄) -->
+        <div class="lg:col-span-7 space-y-6">
+          
+          <!-- 1. 預算上限滑桿 -->
+          <div class="bg-macaron-yellowLight/70 p-5 rounded-3xl border-2 border-macaron-yellow">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <label for="budgetSlider" class="font-black text-lg">💰 預算上限</label>
+              <div class="flex items-center gap-2.5">
+                <span id="budgetTag" class="bg-white border-2 border-macaron-ink px-3.5 py-1 rounded-full text-sm font-black text-emerald-700">
+                  🌈 預算不拘 (最高 $400)
+                </span>
+                <span class="text-2xl sm:text-3xl font-black text-macaron-ink">
+                  $<span id="budgetValue">400</span>
+                </span>
+              </div>
+            </div>
+            <div class="px-2 py-3.5">
+              <input type="range" id="budgetSlider" min="80" max="400" step="10" value="400">
+            </div>
+            <div class="flex justify-between text-xs sm:text-sm font-bold text-gray-600 px-1">
+              <span>$80 吃土救星</span>
+              <span>$150 平日午餐</span>
+              <span>$250 小聚餐</span>
+              <span>$400 預算不拘</span>
+            </div>
+          </div>
+
+          <!-- 2. 食量需求 -->
+          <div class="bg-macaron-pinkLight/60 p-5 rounded-3xl border-2 border-macaron-pink">
+            <label class="block font-black text-lg mb-3.5">🍚 今日食量需求</label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="portionButtons">
+              <button type="button" data-portion="0" class="portion-btn active bg-macaron-pink text-macaron-ink border-2 border-macaron-ink rounded-2xl py-3 px-2 text-center font-black text-sm sm:text-base shadow-cute-sm transition">
+                <div class="text-2xl mb-1">🌈</div>
+                食量不拘
+              </button>
+              <button type="button" data-portion="1" class="portion-btn bg-white border-2 border-macaron-ink rounded-2xl py-3 px-2 text-center font-bold text-sm sm:text-base hover:bg-macaron-pinkLight transition">
+                <div class="text-2xl mb-1">🐥</div>
+                小鳥胃
+              </button>
+              <button type="button" data-portion="2" class="portion-btn bg-white border-2 border-macaron-ink rounded-2xl py-3 px-2 text-center font-bold text-sm sm:text-base hover:bg-macaron-pinkLight transition">
+                <div class="text-2xl mb-1">🍱</div>
+                剛剛好
+              </button>
+              <button type="button" data-portion="3" class="portion-btn bg-white border-2 border-macaron-ink rounded-2xl py-3 px-2 text-center font-bold text-sm sm:text-base hover:bg-macaron-pinkLight transition">
+                <div class="text-2xl mb-1">🦖</div>
+                要加飯！
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. 用餐人數與座位環境 -->
+          <div class="bg-macaron-purpleLight/60 p-5 rounded-3xl border-2 border-macaron-purple">
+            <label class="block font-black text-lg mb-3.5">🪑 用餐人數 / 座位環境</label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="seatButtons">
+              <button type="button" data-seat="0" class="seat-btn active bg-macaron-purple text-macaron-ink border-2 border-macaron-ink rounded-2xl py-3 px-2 text-center font-black text-sm sm:text-base shadow-cute-sm transition">
+                <div class="text-2xl mb-1">🌈</div>
+                人數不拘
+              </button>
+              <button type="button" data-seat="1" class="seat-btn bg-white border-2 border-macaron-ink rounded-2xl py-3 px-2 text-center font-bold text-sm sm:text-base hover:bg-macaron-purpleLight transition">
+                <div class="text-2xl mb-1">🎧</div>
+                1-2人輕鬆
+              </button>
+              <button type="button" data-seat="3" class="seat-btn bg-white border-2 border-macaron-ink rounded-2xl py-3 px-2 text-center font-bold text-sm sm:text-base hover:bg-macaron-purpleLight transition">
+                <div class="text-2xl mb-1">🗣️</div>
+                3-4人桌
+              </button>
+              <button type="button" data-seat="5" class="seat-btn bg-white border-2 border-macaron-ink rounded-2xl py-3 px-2 text-center font-bold text-sm sm:text-base hover:bg-macaron-purpleLight transition">
+                <div class="text-2xl mb-1">🎉</div>
+                五人以上
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 右半部篩選與 AI 許願框 (5欄) -->
+        <div class="lg:col-span-5 flex flex-col justify-between space-y-6">
+          
+          <!-- 4. 乾淨與舒適度 -->
+          <div class="bg-macaron-mintLight/70 p-5 rounded-3xl border-2 border-macaron-mint">
+            <label class="block font-black text-lg mb-3.5">🧼 乾淨與環境舒適度</label>
+            <div class="grid grid-cols-3 gap-2.5" id="cleanButtons">
+              <button type="button" data-clean="0" class="clean-btn active bg-macaron-mint text-macaron-ink border-2 border-macaron-ink rounded-2xl py-3 px-2 text-center font-black text-sm sm:text-base shadow-cute-sm transition">
+                <div class="text-xl mb-1">🌈</div>
+                乾淨不拘
+              </button>
+              <button type="button" data-clean="2" class="clean-btn bg-white border-2 border-macaron-ink rounded-2xl py-3 px-2 text-center font-bold text-sm sm:text-base hover:bg-macaron-mintLight transition">
+                <div class="text-xl mb-1">✨</div>
+                乾淨整潔
+              </button>
+              <button type="button" data-clean="3" class="clean-btn bg-white border-2 border-macaron-ink rounded-2xl py-3 px-2 text-center font-bold text-sm sm:text-base hover:bg-macaron-mintLight transition">
+                <div class="text-xl mb-1">❄️</div>
+                冷氣網美級
+              </button>
+            </div>
+          </div>
+
+          <!-- 5. 額外加分條件 -->
+          <div class="bg-gray-50 p-5 rounded-3xl border-2 border-gray-300 space-y-3">
+            <label class="block font-black text-lg">🎯 優惠、支付與出餐需求</label>
+            
+            <div class="flex items-center justify-between bg-white px-4 py-2.5 rounded-2xl border-2 border-gray-200">
+              <span class="font-bold text-sm sm:text-base">🏷️ 優惠特價</span>
+              <div class="flex gap-1.5" data-toggle-group="discount">
+                <button type="button" data-val="any" class="opt-pill active bg-macaron-ink text-white px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition">不拘</button>
+                <button type="button" data-val="yes" class="opt-pill bg-gray-100 text-gray-600 hover:bg-macaron-pinkLight px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition">要有優惠</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between bg-white px-4 py-2.5 rounded-2xl border-2 border-gray-200">
+              <span class="font-bold text-sm sm:text-base">📱 線上支付</span>
+              <div class="flex gap-1.5" data-toggle-group="onlinePay">
+                <button type="button" data-val="any" class="opt-pill active bg-macaron-ink text-white px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition">不拘</button>
+                <button type="button" data-val="yes" class="opt-pill bg-gray-100 text-gray-600 hover:bg-macaron-mintLight px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition">可行動支付</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between bg-white px-4 py-2.5 rounded-2xl border-2 border-gray-200">
+              <span class="font-bold text-sm sm:text-base">⚡ 空堂速度</span>
+              <div class="flex gap-1.5" data-toggle-group="fast">
+                <button type="button" data-val="any" class="opt-pill active bg-macaron-ink text-white px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition">不拘</button>
+                <button type="button" data-val="yes" class="opt-pill bg-gray-100 text-gray-600 hover:bg-macaron-yellowLight px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition">要快速出餐</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. AI 自然語言情境許願框 -->
+          <div class="bg-gradient-to-br from-macaron-pinkLight via-macaron-yellowLight to-macaron-blueLight p-5 rounded-3xl border-2 border-macaron-ink">
+            <label for="wishInput" class="block font-black text-lg mb-2 flex items-center gap-1.5">
+              🔮 AI 學長姐情境許願池
+            </label>
+            <textarea id="wishInput" rows="2" placeholder="輸入你的任性要求，例如：剛考完試好累，想找有冷氣、可以加飯又不會太貴的店..." class="w-full bg-white border-2 border-macaron-ink rounded-2xl p-3 text-base font-medium focus:outline-none focus:ring-2 focus:ring-macaron-pink resize-none"></textarea>
+            
+            <div class="mt-2.5 flex flex-wrap gap-2">
+              <button type="button" class="quick-wish text-xs sm:text-sm bg-white/90 hover:bg-white border border-macaron-ink px-3 py-1.5 rounded-full font-bold transition" data-wish="月底吃土只剩100元，但今天好餓想吃超飽！">
+                💸 月底吃土想吃飽
+              </button>
+              <button type="button" class="quick-wish text-xs sm:text-sm bg-white/90 hover:bg-white border border-macaron-ink px-3 py-1.5 rounded-full font-bold transition" data-wish="跟組員討論期末報告，需要乾淨有冷氣的3-4人桌">
+                💻 討論報告3-4人桌
+              </button>
+              <button type="button" class="quick-wish text-xs sm:text-sm bg-white/90 hover:bg-white border border-macaron-ink px-3 py-1.5 rounded-full font-bold transition" data-wish="社團五人以上聚餐，想找可以大家一起坐的好吃餐廳">
+                🎉 五人以上社團聚餐
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- STEP 3：雙按鈕決策區                                                  -->
+      <!-- ===================================================================== -->
+      <div class="mt-9 pt-7 border-t-2 border-dashed border-gray-200">
+        <div class="flex items-center justify-center gap-2.5 mb-5">
+          <span class="bg-macaron-pink border-2 border-macaron-ink text-macaron-ink font-black px-3.5 py-1 rounded-xl text-sm shadow-cute-sm">
+            STEP 3
+          </span>
+          <span class="font-black text-lg sm:text-xl text-macaron-ink">選擇你要的決策方式！</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-4xl mx-auto">
+          <button id="aiRecommendBtn" type="button" class="bg-macaron-pink hover:bg-[#ff8590] text-macaron-ink border-4 border-macaron-ink rounded-[1.5rem] px-7 py-5 font-black text-xl sm:text-2xl shadow-cute-pink btn-bounce transition flex flex-col items-center justify-center gap-1.5">
+            <div class="flex items-center gap-2">
+              <span>✨ 讓 AI 幫我挑 Top 3</span>
+            </div>
+            <span class="text-sm font-bold text-macaron-ink/80">綜合條件與許願池，生成精準分析</span>
+          </button>
+
+          <button id="gachaTriggerBtn" type="button" class="relative bg-macaron-yellow hover:bg-[#ffc642] text-macaron-ink border-4 border-macaron-ink rounded-[1.5rem] px-7 py-5 font-black text-xl sm:text-2xl shadow-cute-yellow btn-bounce transition flex flex-col items-center justify-center gap-1.5">
+            <span class="absolute -top-3.5 -right-2 bg-macaron-ink text-macaron-yellow text-xs sm:text-sm font-black px-3 py-1 rounded-full animate-bounce">
+              🎰 趣味盲抽！
+            </span>
+            <div class="flex items-center gap-2">
+              <span>🎁 選擇困難？抽今日盲盒！</span>
+            </div>
+            <span class="text-sm font-bold text-macaron-ink/80">套用目前條件，交給命運抽出 1 家</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 結果展示區                                                            -->
+    <!-- ===================================================================== -->
+    <section id="resultSection" class="space-y-6 scroll-mt-6">
+      
+      <!-- 今日美食盲盒機結果卡片 -->
+      <div id="gachaResultPanel" class="hidden bg-gradient-to-br from-macaron-yellowLight via-white to-macaron-pinkLight border-4 border-macaron-ink rounded-[2.25rem] p-6 sm:p-8 shadow-cute relative overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2">
+            <span class="bg-macaron-yellow border-2 border-macaron-ink px-4 py-1.5 rounded-full text-sm sm:text-base font-black">
+              🎰 今日美食盲盒機・開箱結果
+            </span>
+          </div>
+          <button type="button" onclick="closeGachaPanel()" class="text-sm font-black bg-white hover:bg-gray-100 border-2 border-macaron-ink px-4 py-1.5 rounded-xl transition">
+            返回查看 Top 3 列表 ✕
+          </button>
+        </div>
+
+        <div id="gachaInnerContent" class="text-center py-4"></div>
+      </div>
+
+      <!-- 狀態列與標題 -->
+      <div id="top3HeaderBar" class="bg-white border-4 border-macaron-ink rounded-2xl p-5 shadow-cute flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span id="resultBadge" class="bg-macaron-pink text-macaron-ink border-2 border-macaron-ink px-3.5 py-1.5 rounded-xl font-black text-base">
+            🤖 AI 學長姐精選
+          </span>
+          <h3 id="resultTitle" class="font-black text-xl sm:text-2xl">為你找到最適合的淡江美食！</h3>
+        </div>
+        <span id="resultCount" class="text-sm font-bold text-gray-500">顯示前 3 名最佳匹配</span>
+      </div>
+
+      <!-- 載入中動畫區塊 -->
+      <div id="loadingBox" class="hidden bg-white border-4 border-macaron-ink rounded-[2.25rem] p-12 text-center shadow-cute">
+        <div class="text-6xl mb-4 animate-bounce">🍜🤖✨</div>
+        <h4 class="text-2xl font-black mb-2">AI 學長姐正在幫你翻遍淡江口袋名單...</h4>
+        <p class="text-base text-gray-500 font-bold">正在比對預算、加飯免費福利、空堂時間與座位舒適度</p>
+      </div>
+
+      <!-- 店家卡片容器 -->
+      <div id="cardsContainer" class="space-y-6"></div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 社群回饋實測探索區 + 問題與店家修改回報區                             -->
+    <!-- ===================================================================== -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-7 pt-2">
+      
+      <!-- 1. 社群回饋探索區 -->
+      <div class="bg-white border-4 border-macaron-ink rounded-[2.25rem] p-6 sm:p-8 shadow-cute flex flex-col justify-between">
+        <div>
+          <div class="flex items-center gap-3 mb-3 border-b-2 border-dashed border-gray-200 pb-4">
+            <span class="bg-macaron-blue border-2 border-macaron-ink text-macaron-ink font-black px-3.5 py-1.5 rounded-xl text-base shadow-cute-sm">
+              💬 社群實測
+            </span>
+            <h3 class="text-xl sm:text-2xl font-black text-macaron-ink">
+              看看淡江人在聊什麼？
+            </h3>
+          </div>
+          
+          <p class="text-sm sm:text-base font-bold text-gray-600 mb-5 leading-relaxed">
+            想看最新避雷心得或隱藏版推薦？選擇生活圈或主題，點擊按鈕直接幫你帶入預設關鍵字跳轉搜尋！
+          </p>
+
+          <div class="space-y-4">
+            <div class="bg-macaron-blueLight/60 p-4 rounded-3xl border-2 border-macaron-blue">
+              <label for="socialTopicSelect" class="block font-black text-base mb-2">
+                📍 選擇預設搜尋主題
+              </label>
+              <select id="socialTopicSelect" onchange="updateSocialKeywordPreview()" class="w-full bg-white border-2 border-macaron-ink rounded-2xl p-3 text-base font-bold focus:outline-none focus:ring-2 focus:ring-macaron-blue">
+                <option value="淡江大學城美食">🍱 淡江大學城美食</option>
+                <option value="淡江水源街美食">💧 淡江水源街美食</option>
+                <option value="淡江北新路美食">🛣️ 淡江北新路美食</option>
+                <option value="淡江金雞母美食">🐔 淡江金雞母美食</option>
+                <option value="淡水英專路美食">🏮 淡水英專路美食</option>
+                <option value="淡江大田寮美食">🏘️ 淡江大田寮美食</option>
+                <option value="淡江 美食 推薦">✨ 淡江美食總推薦</option>
+                <option value="淡江 美食 避雷">⚡ 淡江美食避雷 / 實測心得</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="socialExtraInput" class="block font-black text-base mb-2">
+                🔎 補充特定店名或食物（選填）
+              </label>
+              <input type="text" id="socialExtraInput" oninput="updateSocialKeywordPreview()" placeholder="例如：拉麵、早午餐（留白則只搜尋上方選項）" class="w-full bg-gray-50 focus:bg-white border-2 border-macaron-ink rounded-2xl p-3 text-base font-bold focus:outline-none focus:ring-2 focus:ring-macaron-blue">
+            </div>
+
+            <div class="bg-macaron-yellowLight/80 border-2 border-macaron-ink rounded-2xl px-4 py-2.5 text-sm sm:text-base font-bold flex items-center justify-between gap-2">
+              <span>🎯 即將搜尋關鍵字：</span>
+              <span id="socialPreviewText" class="font-black text-pink-700">淡江大學城美食</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-6 pt-4 border-t-2 border-dashed border-gray-200">
+          <button type="button" onclick="launchSocialSearch('dcard')" class="bg-[#006AA6] hover:bg-[#00588A] text-white border-2 border-macaron-ink rounded-2xl py-3.5 px-4 font-black text-base shadow-cute-sm btn-bounce transition flex items-center justify-center gap-2">
+            <span>📘 前往 Dcard 搜尋</span>
+          </button>
+          <button type="button" onclick="launchSocialSearch('threads')" class="bg-[#181818] hover:bg-[#333333] text-white border-2 border-macaron-ink rounded-2xl py-3.5 px-4 font-black text-base shadow-cute-sm btn-bounce transition flex items-center justify-center gap-2">
+            <span>🧵 前往 Threads 搜尋</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. 全站回報區 -->
+      <div class="bg-white border-4 border-macaron-ink rounded-[2.25rem] p-6 sm:p-8 shadow-cute flex flex-col justify-between">
+        <div>
+          <div class="flex items-center gap-3 mb-3 border-b-2 border-dashed border-gray-200 pb-4">
+            <span class="bg-macaron-purple border-2 border-macaron-ink text-macaron-ink font-black px-3.5 py-1.5 rounded-xl text-base shadow-cute-sm">
+              📮 情報回報
+            </span>
+            <h3 class="text-xl sm:text-2xl font-black text-macaron-ink">
+              問題回報與店家修改
+            </h3>
+          </div>
+
+          <p class="text-sm sm:text-base font-bold text-gray-600 mb-5 leading-relaxed">
+            發現店家價格調漲、新開好店想推薦，或是網頁按鈕怪怪的嗎？選擇類型告訴我們！
+          </p>
+
+          <form id="globalFeedbackForm" onsubmit="handleGlobalFeedback(event)" class="space-y-4">
+            <div class="bg-macaron-purpleLight/60 p-4 rounded-3xl border-2 border-macaron-purple">
+              <label for="globalReportType" class="block font-black text-base mb-2">
+                📋 請選擇回報類型
+              </label>
+              <select id="globalReportType" onchange="updateGlobalReportFormUI()" class="w-full bg-white border-2 border-macaron-ink rounded-2xl p-3 text-base font-bold focus:outline-none focus:ring-2 focus:ring-macaron-purple">
+                <option value="store_edit">🍜 提出店家修改需求（新店推薦 / 價格 / 停業）</option>
+                <option value="web_bug">🛠️ 回報網頁問題（畫面跑版 / 按鈕或功能異常）</option>
+              </select>
+            </div>
+
+            <div>
+              <label id="globalTargetLabel" for="globalTargetInput" class="block font-black text-base mb-2">
+                🏪 店家名稱 / 所在生活圈
+              </label>
+              <input type="text" id="globalTargetInput" required placeholder="例如：水源街 阿婆乾麵（或想推薦的新店名）" class="w-full bg-gray-50 focus:bg-white border-2 border-macaron-ink rounded-2xl p-3 text-base font-bold focus:outline-none focus:ring-2 focus:ring-macaron-purple">
+            </div>
+
+            <div>
+              <label for="globalDetailInput" class="block font-black text-base mb-2">
+                ✏️ 詳細說明內容
+              </label>
+              <textarea id="globalDetailInput" rows="2" required placeholder="請描述要修改的資訊，例如：已新增 LINE Pay、均消調漲為 95 元，或推薦新增這家店..." class="w-full bg-gray-50 focus:bg-white border-2 border-macaron-ink rounded-2xl p-3 text-base font-bold focus:outline-none focus:ring-2 focus:ring-macaron-purple resize-none"></textarea>
+            </div>
+
+            <button type="submit" class="w-full bg-macaron-mint hover:bg-[#72c99e] text-macaron-ink border-2 border-macaron-ink rounded-2xl py-3.5 px-5 font-black text-lg shadow-cute-mint btn-bounce transition flex items-center justify-center gap-2 mt-2">
+              <span>🚀 送出回報內容</span>
+            </button>
+          </form>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- 單一店家快速回報小互動彈窗 (Modal) -->
+  <div id="reportModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white border-4 border-macaron-ink rounded-[2.25rem] max-w-lg w-full p-7 shadow-cute transform transition-all">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-2xl font-black flex items-center gap-2">
+          📝 學生情報回報站
+        </h3>
+        <button type="button" onclick="closeReportModal()" class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 font-black flex items-center justify-center text-base">✕</button>
+      </div>
+      
+      <p class="text-base text-gray-600 font-bold mb-4">
+        發現 <span id="reportStoreName" class="font-black text-macaron-ink underline decoration-macaron-pink decoration-4">店家名稱</span> 的資訊有變動嗎？幫大家更新一下吧！
+      </p>
+
+      <div class="grid grid-cols-2 gap-3 mb-4" id="reportOptions">
+        <button type="button" onclick="selectReportTag(this, '漲價了 💸')" class="report-tag border-2 border-gray-300 rounded-2xl p-3 text-base font-bold hover:border-macaron-ink text-left transition">
+          💸 菜單漲價了
+        </button>
+        <button type="button" onclick="selectReportTag(this, '今日公休 😴')" class="report-tag border-2 border-gray-300 rounded-2xl p-3 text-base font-bold hover:border-macaron-ink text-left transition">
+          😴 今日突然公休
+        </button>
+        <button type="button" onclick="selectReportTag(this, '新增 LINE Pay 📱')" class="report-tag border-2 border-gray-300 rounded-2xl p-3 text-base font-bold hover:border-macaron-ink text-left transition">
+          📱 新增行動支付
+        </button>
+        <button type="button" onclick="selectReportTag(this, '排隊人超多 🔥')" class="report-tag border-2 border-gray-300 rounded-2xl p-3 text-base font-bold hover:border-macaron-ink text-left transition">
+          🔥 現在排隊爆滿
+        </button>
+      </div>
+
+      <input type="text" id="reportNote" placeholder="補充說明（選填，例如：雞腿飯變115元了）" class="w-full border-2 border-gray-300 focus:border-macaron-ink rounded-2xl p-3 text-base font-bold mb-5 focus:outline-none">
+
+      <div class="flex gap-3">
+        <button type="button" onclick="closeReportModal()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-3.5 rounded-2xl text-base transition">取消</button>
+        <button type="button" onclick="submitReport()" class="flex-1 bg-macaron-mint hover:bg-[#72c99e] border-2 border-macaron-ink text-macaron-ink font-black py-3.5 rounded-2xl text-base shadow-cute-sm btn-bounce transition">送出回報 ✨</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 輕量級通知 Toast -->
+  <div id="toast" class="fixed bottom-7 left-1/2 -translate-x-1/2 bg-macaron-ink text-white px-7 py-3.5 rounded-full font-bold text-base shadow-xl z-50 opacity-0 pointer-events-none transition-opacity duration-300 flex items-center gap-2.5">
+    <span id="toastIcon">🎉</span>
+    <span id="toastMsg">訊息內容</span>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. 淡江周邊特色模擬店家資料庫 & 生活圈小百科
+    // ==========================================
+    const ZONE_INFO = {
+      "全部": {
+        title: "🌈 全區探索模式",
+        desc: "目前不限制區域！AI 會從水源街、大學城、北新路、金雞母與英專路所有口袋名單中，幫你挑出最契合需求的美食。"
+      },
+      "水源街": {
+        title: "💧 水源街一級戰區",
+        desc: "距離商管大樓與女宿超近！美食密度最高、宵夜選擇最多，中午 12:00 下課人潮最洶湧，建議提早 10 分鐘出發。"
+      },
+      "大學城": {
+        title: "🍱 大學城高 CP 值區",
+        desc: "便當、麵食與自助餐大本營！特色是份量大、常有白飯或飲料濃湯免費續，最適合運動完或月底想省錢吃飽的同學。"
+      },
+      "北新路": {
+        title: "🛣️ 北新路暖心生活圈",
+        desc: "偏住宅與連鎖餐飲區，道路較寬敞，有許多日式咖哩、台式熱炒與合菜館，無論單人吃或五人以上聚餐都很方便。"
+      },
+      "金雞母": {
+        title: "🐔 金雞母質感社區",
+        desc: "環境較新穎安靜，集結早午餐、義式料理、職人拉麵與咖啡廳，冷氣涼爽且多數有插座 WiFi，討論報告首選！"
+      },
+      "英專路": {
+        title: "🏮 英專路下山夜市街",
+        desc: "走下克難坡就到！各式台灣經典小吃與異國料理應有盡有，吃完順便逛街或搭捷運回家超順路（記得吃太飽爬坡會喘喔）。"
+      },
+      "大田寮": {
+        title: "🏘️ 大田寮學區生活圈",
+        desc: "緊鄰學府路與側門一帶！聚集高 CP 值小火鍋、招牌麻辣鴨血豆腐、炒飯與宵夜甜點，出餐快又飽足。"
+      }
+    };
+
+    const STORES_DB = [
+      {
+        id: 1,
+        name: "椒麻雞大王",
+        zone: "大學城",
+        category: "泰式 / 飯食",
+        avgPrice: 135,
+        portion: 3,
+        maxGroup: 4,
+        cleanliness: 1,
+        hasDiscount: true,
+        discountText: "免費續飯、免費湯品、免費飲料（滿10份可外送）",
+        onlinePay: false,
+        fastService: true,
+        tags: ["免費續飯", "免費湯品", "免費飲料", "滿10份餐點可外送"],
+        vibe: "大學城高 CP 值人氣飯食，出餐快速（10分內），內用享有免費續飯、湯品與飲料，大胃王與月底省錢必吃。",
+        tip: "均消約 110–160 元，僅收現金，滿 10 份餐點可提供外送。"
+      },
+      {
+        id: 2,
+        name: "晨之美淡大分店",
+        zone: "大學城",
+        category: "早餐 / 早午餐",
+        avgPrice: 110,
+        portion: 2,
+        maxGroup: 6,
+        cleanliness: 2,
+        hasDiscount: false,
+        discountText: "無特別優惠資料",
+        onlinePay: true,
+        fastService: true,
+        tags: ["早餐", "早午餐", "快速出餐"],
+        vibe: "位於大學城的早餐與早午餐店，環境乾淨整潔、座位寬敞可容納 5 人以上，出餐快速（5–10分內）且支援 LINE Pay。",
+        tip: "均消約 100 元內至 160 元之間，趕早八或空堂用餐都很方便。"
+      },
+      {
+        id: 3,
+        name: "醬飯屋",
+        zone: "大學城",
+        category: "飯食 / 簡餐",
+        avgPrice: 135,
+        portion: 3,
+        maxGroup: 4,
+        cleanliness: 1,
+        hasDiscount: true,
+        discountText: "免費加飯、飲料供應",
+        onlinePay: false,
+        fastService: true,
+        tags: ["月底救星", "免費加飯", "飲料供應"],
+        vibe: "大學城月底救星，提供免費加飯與飲料供應，份量十足且出餐迅速（5–10分內）。",
+        tip: "均消約 110–160 元，設有 3–4 人座位，線上支付方式建議現場確認。"
+      },
+      {
+        id: 4,
+        name: "川味串香麵食館",
+        zone: "大學城",
+        category: "川味料理 / 麵食",
+        avgPrice: 135,
+        portion: 2,
+        maxGroup: 4,
+        cleanliness: 2,
+        hasDiscount: false,
+        discountText: "無特別優惠資料",
+        onlinePay: false,
+        fastService: false,
+        tags: ["川味料理", "麵食"],
+        vibe: "主打香辣開胃的川味料理與麵食，環境乾淨整潔並設有 3–4 人桌，適合愛吃辣的同學一起用餐。",
+        tip: "均消約 110–160 元，現點製作時間約 10 分鐘以上。"
+      },
+      {
+        id: 5,
+        name: "噴火龍",
+        zone: "大學城",
+        category: "早午餐",
+        avgPrice: 110,
+        portion: 2,
+        maxGroup: 6,
+        cleanliness: 2,
+        hasDiscount: false,
+        discountText: "無特別優惠資料",
+        onlinePay: true,
+        fastService: true,
+        tags: ["早午餐", "可預訂"],
+        vibe: "大學城環境乾淨整潔的早午餐店，出餐速度 5–10 分內，支援 LINE Pay 且提供預訂服務，多人同行也方便。",
+        tip: "均消約 100 元內至 160 元之間，尖峰時段建議可先預訂。"
+      },
+      {
+        id: 6,
+        name: "吃呼義料",
+        zone: "大學城",
+        category: "義大利麵 / 平價餐點",
+        avgPrice: 120,
+        portion: 2,
+        maxGroup: 4,
+        cleanliness: 1,
+        hasDiscount: false,
+        discountText: "無特別優惠資料",
+        onlinePay: true,
+        fastService: false,
+        tags: ["義大利麵", "平價餐點"],
+        vibe: "大學城平價義大利麵選擇，均消落在 80–160 元之間，支援 LINE Pay 並設有 3–4 人桌。",
+        tip: "現點現做出餐時間約 10 分鐘以上，建議預留充裕用餐時間。"
+      },
+      {
+        id: 7,
+        name: "麻辣的誘惑淡大店",
+        zone: "大學城",
+        category: "麻辣料理 / 麵食",
+        avgPrice: 130,
+        portion: 2,
+        maxGroup: 6,
+        cleanliness: 2,
+        hasDiscount: false,
+        discountText: "無特別優惠資料",
+        onlinePay: true,
+        fastService: true,
+        tags: ["麻辣料理", "麵食"],
+        vibe: "主打麻辣風味料理與麵食，環境乾淨整潔且座位充足（5人以上），出餐快速（5–10分鐘）並支援 LINE Pay。",
+        tip: "實際均消依點選配料而定（待確認）。"
+      },
+      {
+        id: 8,
+        name: "4F小飯館",
+        zone: "北新路",
+        category: "異國料理 / 聚餐",
+        avgPrice: 330,
+        portion: 2,
+        maxGroup: 6,
+        cleanliness: 2,
+        hasDiscount: false,
+        discountText: "無特別優惠資料",
+        onlinePay: false,
+        fastService: false,
+        tags: ["朋友聚餐", "異國料理"],
+        vibe: "位於北新路的質感異國料理餐館，環境乾淨整潔且支援 5 人以上聚餐，適合朋友慶祝或聚會。",
+        tip: "均消約 260–400 元，現做餐點需等待 10 分鐘以上。"
+      },
+      {
+        id: 9,
+        name: "迴味食光和風食堂（北新路）",
+        zone: "北新路",
+        category: "日式料理 / 定食",
+        avgPrice: 210,
+        portion: 2,
+        maxGroup: 4,
+        cleanliness: 2,
+        hasDiscount: false,
+        discountText: "無特別優惠資料",
+        onlinePay: false,
+        fastService: false,
+        tags: ["日式料理", "定食"],
+        vibe: "北新路日系定食食堂，環境乾淨整潔、份量剛好，適合 3–4 人輕鬆吃頓暖心日式餐點。",
+        tip: "均消約 170–250 元，出餐時間約 10 分鐘以上。"
+      },
+      {
+        id: 10,
+        name: "8鍋小火鍋（淡大店）",
+        zone: "北新路",
+        category: "個人火鍋",
+        avgPrice: 210,
+        portion: 3,
+        maxGroup: 6,
+        cleanliness: 1,
+        hasDiscount: false,
+        discountText: "無特別優惠資料",
+        onlinePay: true,
+        fastService: false,
+        tags: ["個人火鍋"],
+        vibe: "北新路人氣個人小火鍋，飽足感高且支援 LINE Pay，座位寬敞可容納 5 人以上同行。",
+        tip: "均消約 170–250 元，煮鍋與備餐約需 10 分鐘以上。"
+      },
+      {
+        id: 11,
+        name: "Good Timing（淡江店）",
+        zone: "北新路",
+        category: "火鍋 / 多人聚餐",
+        avgPrice: 210,
+        portion: 2,
+        maxGroup: 6,
+        cleanliness: 2,
+        hasDiscount: false,
+        discountText: "無特別優惠資料",
+        onlinePay: false,
+        fastService: false,
+        tags: ["火鍋", "多人聚餐"],
+        vibe: "環境乾淨整潔的北新路火鍋店，可容納 5 人以上團體，很適合社團或同學相約聚餐。",
+        tip: "均消約 170–250 元，建議預留 10 分鐘以上等餐時間。"
+      },
+      {
+        id: 12,
+        name: "淘鍋時尚鍋物",
+        zone: "北新路",
+        category: "鍋物 / 宵夜",
+        avgPrice: 210,
+        portion: 3,
+        maxGroup: 6,
+        cleanliness: 1,
+        hasDiscount: false,
+        discountText: "無特別優惠資料",
+        onlinePay: true,
+        fastService: false,
+        tags: ["鍋物", "宵夜"],
+        vibe: "北新路寬敞鍋物店，支援 5 人以上聚餐、份量飽足且可刷 LINE Pay，晚上或宵夜時段想吃鍋也能考慮。",
+        tip: "均消約 170–250 元，出餐時間約 10 分鐘以上。"
+      },
+      {
+        id: 13,
+        name: "The Peace Za 淡水美式手工披薩",
+        zone: "北新路",
+        category: "手工披薩 / 朋友聚餐",
+        avgPrice: 210,
+        portion: 2,
+        maxGroup: 6,
+        cleanliness: 2,
+        hasDiscount: false,
+        discountText: "無特別優惠資料",
+        onlinePay: false,
+        fastService: false,
+        tags: ["手工披薩", "朋友聚餐"],
+        vibe: "北新路美式手工披薩店，環境整潔且可容納 5 人以上，非常適合多人分食聚餐。",
+        tip: "均消約 170–250 元，手工現烤出餐約需 10 分鐘以上。"
+      },
+      {
+        id: 14,
+        name: "Otto Pasta 義大利麵",
+        zone: "北新路",
+        category: "義大利麵 / 聚餐",
+        avgPrice: 210,
+        portion: 2,
+        maxGroup: 6,
+        cleanliness: 2,
+        hasDiscount: false,
+        discountText: "無特別優惠資料",
+        onlinePay: true,
+        fastService: false,
+        tags: ["義大利麵", "聚餐"],
+        vibe: "北新路環境乾淨整潔的義大利麵餐廳，支援 LINE Pay 且座位可容納 5 人以上，同學聚餐好選擇。",
+        tip: "均消約 170–250 元，現點現做出餐約需 10 分鐘以上。"
+      },
+      {
+        id: 15,
+        name: "盤食小吃",
+        zone: "北新路",
+        category: "平價台式小吃",
+        avgPrice: 90,
+        portion: 2,
+        maxGroup: 4,
+        cleanliness: 2,
+        hasDiscount: false,
+        discountText: "無特別優惠資料",
+        onlinePay: false,
+        fastService: true,
+        tags: ["月底救星", "平價台式小吃", "環境明亮"],
+        vibe: "北新路百元以下月底救星！環境乾淨明亮、出餐迅速（10分內），平價享受道地台式小吃。",
+        tip: "均消 100 元以下，設有約 3–4 人座位。"
+      },
+      {
+        id: 16,
+        name: "Buona Pasta 金雞母店",
+        zone: "金雞母",
+        category: "義大利麵",
+        avgPrice: 135,
+        portion: 2,
+        maxGroup: 6,
+        cleanliness: 2,
+        hasDiscount: true,
+        discountText: "濃湯、飲料供應",
+        onlinePay: true,
+        fastService: false,
+        tags: ["義大利麵", "濃湯", "飲料供應"],
+        vibe: "金雞母社區平價義大利麵店，環境乾淨整潔、可刷 LINE Pay，附濃湯與飲料供應且座位可容納 5 人以上。",
+        tip: "均消約 110–160 元，現點現煮出餐時間約 10 分鐘以上。"
+      },
+      {
+        id: 17,
+        name: "迴味食光和風食堂（金雞母）",
+        zone: "金雞母",
+        category: "日式料理 / 定食",
+        avgPrice: 210,
+        portion: 2,
+        maxGroup: 4,
+        cleanliness: 2,
+        hasDiscount: false,
+        discountText: "無特別優惠資料",
+        onlinePay: false,
+        fastService: false,
+        tags: ["日式料理", "定食"],
+        vibe: "金雞母社區的日系定食食堂，環境乾淨整潔、份量適中，適合 3–4 人輕鬆享用日式餐點。",
+        tip: "均消約 170–250 元，出餐時間約 10 分鐘以上。"
+      },
+      {
+        id: 18,
+        name: "樂之屋",
+        zone: "金雞母",
+        category: "日式丼飯",
+        avgPrice: 135,
+        portion: 2,
+        maxGroup: 4,
+        cleanliness: 2,
+        hasDiscount: false,
+        discountText: "無特別優惠資料",
+        onlinePay: false,
+        fastService: true,
+        tags: ["日式丼飯"],
+        vibe: "位於金雞母的日式丼飯，環境乾淨整潔且出餐快速（5–10分內），平日午晚餐好選擇。",
+        tip: "均消約 110–160 元，設有 3–4 人座位。"
+      },
+      {
+        id: 19,
+        name: "嗜甜",
+        zone: "金雞母",
+        category: "甜點 / 咖啡 / 下午茶",
+        avgPrice: 210,
+        portion: 1,
+        maxGroup: 4,
+        cleanliness: 3,
+        hasDiscount: false,
+        discountText: "無特別優惠資料",
+        onlinePay: true,
+        fastService: true,
+        tags: ["甜點", "咖啡", "下午茶"],
+        vibe: "金雞母高人氣網美級甜點咖啡廳，出餐迅速（5–10分）且支援 LINE Pay，非常適合下午茶聊天或小鳥胃解饞。",
+        tip: "均消約 170–250 元，設有 3–4 人座位。"
+      },
+      {
+        id: 20,
+        name: "謐靜甜點工作室",
+        zone: "金雞母",
+        category: "手作甜點 / 下午茶",
+        avgPrice: 180,
+        portion: 1,
+        maxGroup: 3,
+        cleanliness: 3,
+        hasDiscount: false,
+        discountText: "無特別優惠資料",
+        onlinePay: true,
+        fastService: true,
+        tags: ["手作甜點", "下午茶"],
+        vibe: "金雞母質感網美級手作甜點工作室，出餐快速（5–10分）且可刷 LINE Pay，適合 2–3 人悠閒享受下午茶。",
+        tip: "均消約 110–250 元，座位以 2–3 人小桌為主。"
+      },
+      {
+        id: 21,
+        name: "滷獲至飽",
+        zone: "金雞母",
+        category: "滷味 / 自由搭配",
+        avgPrice: 120,
+        portion: 2,
+        maxGroup: 4,
+        cleanliness: 1,
+        hasDiscount: false,
+        discountText: "無特別優惠資料",
+        onlinePay: false,
+        fastService: true,
+        tags: ["滷味", "自由搭配"],
+        vibe: "金雞母自由夾取搭配的滷味店，想吃多少自己夾，出餐速度也快（5–10分內）。",
+        tip: "均消依夾取食材而定（待確認），設有約 3–4 人座位。"
+      },
+      {
+        id: 22,
+        name: "胖達關東煮",
+        zone: "金雞母",
+        category: "關東煮 / 外帶",
+        avgPrice: 120,
+        portion: 2,
+        maxGroup: 2,
+        cleanliness: 1,
+        hasDiscount: false,
+        discountText: "無特別優惠資料",
+        onlinePay: false,
+        fastService: true,
+        tags: ["關東煮", "外帶"],
+        vibe: "金雞母暖胃關東煮小店，出餐迅速（5–10分內），份量適中，適合 1–2 人或外帶享用。",
+        tip: "均消約 80–160 元，座位以 1–2 人或外帶為主。"
+      },
+      {
+        id: 23,
+        name: "金亨殿韓國料理淡大店",
+        zone: "水源街",
+        category: "韓式料理 / 多人聚餐",
+        avgPrice: 280,
+        portion: 2,
+        maxGroup: 6,
+        cleanliness: 2,
+        hasDiscount: false,
+        discountText: "無特別優惠資料",
+        onlinePay: true,
+        fastService: false,
+        tags: ["韓式料理", "多人聚餐"],
+        vibe: "位於水源街的韓式料理餐廳，環境乾淨整潔、支援 LINE Pay 且可容納 5 人以上聚餐，同學相約吃韓食很方便。",
+        tip: "均消約 250 元以上，出餐時間約 10 分鐘以上。"
+      },
+      {
+        id: 24,
+        name: "邵爺鐵板燒",
+        zone: "水源街",
+        category: "鐵板料理 / 現炒料理",
+        avgPrice: 180,
+        portion: 3,
+        maxGroup: 6,
+        cleanliness: 2,
+        hasDiscount: false,
+        discountText: "無特別優惠資料",
+        onlinePay: false,
+        fastService: true,
+        tags: ["鐵板料理", "現炒料理"],
+        vibe: "水源街現炒鐵板燒，環境乾淨整潔、出餐快速（5–10分內）且飽足感十足，大胃王友善。",
+        tip: "均消約 110–250 元，多人同行也能容納。"
+      },
+      {
+        id: 25,
+        name: "Buona Pasta 水源店",
+        zone: "水源街",
+        category: "義大利麵",
+        avgPrice: 180,
+        portion: 2,
+        maxGroup: 6,
+        cleanliness: 2,
+        hasDiscount: true,
+        discountText: "濃湯、飲料供應",
+        onlinePay: true,
+        fastService: false,
+        tags: ["義大利麵", "濃湯", "飲料供應"],
+        vibe: "水源街義大利麵分店，環境乾淨整潔、可刷 LINE Pay，附濃湯與飲料供應且座位可容納 5 人以上。",
+        tip: "均消約 160 元以上，現點製作約需 10 分鐘以上。"
+      },
+      {
+        id: 26,
+        name: "初米小路",
+        zone: "水源街",
+        category: "日式餐盒 / 健康餐盒",
+        avgPrice: 210,
+        portion: 2,
+        maxGroup: 4,
+        cleanliness: 2,
+        hasDiscount: true,
+        discountText: "有特約餐券優惠（請再向店家確認）",
+        onlinePay: false,
+        fastService: false,
+        tags: ["日式餐盒", "健康餐盒", "外帶"],
+        vibe: "水源街清爽系日式與健康餐盒，環境乾淨整潔，內用或外帶都很適合想吃得均衡的同學。",
+        tip: "均消約 170–250 元，有特約餐券優惠資訊，使用前建議先確認。"
+      },
+      {
+        id: 27,
+        name: "越南小棧淡水店",
+        zone: "水源街",
+        category: "越南河粉 / 異國料理",
+        avgPrice: 135,
+        portion: 2,
+        maxGroup: 4,
+        cleanliness: 2,
+        hasDiscount: false,
+        discountText: "無特別優惠資料",
+        onlinePay: false,
+        fastService: false,
+        tags: ["越南河粉", "異國料理"],
+        vibe: "水源街清爽異國料理，提供越南河粉等餐點，環境乾淨整潔，適合 3–4 人一起用餐。",
+        tip: "均消約 110–160 元，出餐時間約 10 分鐘以上。"
+      },
+      {
+        id: 28,
+        name: "禎饌廚房",
+        zone: "水源街",
+        category: "平價簡餐",
+        avgPrice: 135,
+        portion: 2,
+        maxGroup: 4,
+        cleanliness: 2,
+        hasDiscount: true,
+        discountText: "有特約餐券優惠（請再向店家確認）",
+        onlinePay: false,
+        fastService: true,
+        tags: ["平價簡餐", "月底救星"],
+        vibe: "水源街學生友善平價簡餐，環境乾淨整潔、出餐快速（5–10分），也是月底省錢的好夥伴。",
+        tip: "均消約 110–160 元，具備特約餐券資訊，前往前可再確認細節。"
+      },
+      {
+        id: 29,
+        name: "HiddenBurger",
+        zone: "英專路",
+        category: "美式漢堡 / 朋友聚餐",
+        avgPrice: 210,
+        portion: 2,
+        maxGroup: 4,
+        cleanliness: 2,
+        hasDiscount: false,
+        discountText: "無特別優惠資料",
+        onlinePay: false,
+        fastService: false,
+        tags: ["美式漢堡", "朋友聚餐"],
+        vibe: "英專路生活圈美式漢堡店，環境乾淨整潔、份量剛好，適合 3–4 位好友下山大口吃漢堡。",
+        tip: "均消約 170–250 元，現做漢堡約需等待 10 分鐘以上。"
+      },
+      {
+        id: 30,
+        name: "歡樂牛排淡水店",
+        zone: "英專路",
+        category: "牛排 / 多人聚餐",
+        avgPrice: 330,
+        portion: 3,
+        maxGroup: 6,
+        cleanliness: 1,
+        hasDiscount: false,
+        discountText: "無特別優惠資料",
+        onlinePay: false,
+        fastService: true,
+        tags: ["牛排", "多人聚餐"],
+        vibe: "英專路經典牛排館，出餐快速（5–10分）且座位寬敞可容納 5 人以上，想大口吃肉慶祝時很適合。",
+        tip: "均消約 260–400 元以上，適合多人聚餐。"
+      },
+      {
+        id: 31,
+        name: "星月 Hoshizuki 日本料理",
+        zone: "英專路",
+        category: "日式料理",
+        avgPrice: 210,
+        portion: 2,
+        maxGroup: 4,
+        cleanliness: 2,
+        hasDiscount: false,
+        discountText: "無特別優惠資料",
+        onlinePay: false,
+        fastService: false,
+        tags: ["日式料理"],
+        vibe: "位於英專路周邊的日式料理店，環境乾淨整潔、份量剛好，適合 3–4 人相約品嚐日料。",
+        tip: "均消約 170–250 元，餐點現做約需 10 分鐘以上。"
+      },
+      {
+        id: 32,
+        name: "瞇瞇眼自家烘焙咖啡館",
+        zone: "英專路",
+        category: "咖啡廳 / 手沖咖啡",
+        avgPrice: 210,
+        portion: 1,
+        maxGroup: 4,
+        cleanliness: 3,
+        hasDiscount: false,
+        discountText: "無特別優惠資料",
+        onlinePay: false,
+        fastService: false,
+        tags: ["咖啡廳", "手沖咖啡", "讀書休息"],
+        vibe: "英專路網美級自家烘焙咖啡館，環境安靜有質感，非常適合午後點杯手沖咖啡讀書或休息。",
+        tip: "均消約 170–250 元，插座與 Wi-Fi 供應情況建議先向店家確認。"
+      },
+      {
+        id: 33,
+        name: "彩日式拉麵專賣店",
+        zone: "英專路",
+        category: "拉麵 / 日式料理",
+        avgPrice: 135,
+        portion: 2,
+        maxGroup: 4,
+        cleanliness: 2,
+        hasDiscount: false,
+        discountText: "無特別優惠資料",
+        onlinePay: false,
+        fastService: false,
+        tags: ["拉麵", "日式料理"],
+        vibe: "英專路平價日式拉麵專賣店，環境乾淨整潔、均消親民，下山想吃碗熱呼呼拉麵的好選擇。",
+        tip: "均消約 110–160 元，出餐時間約 10 分鐘以上。"
+      },
+      {
+        id: 34,
+        name: "老三水煎包",
+        zone: "英專路",
+        category: "平價小吃 / 外帶",
+        avgPrice: 90,
+        portion: 1,
+        maxGroup: 2,
+        cleanliness: 1,
+        hasDiscount: false,
+        discountText: "無特別優惠資料",
+        onlinePay: false,
+        fastService: true,
+        tags: ["月底救星", "平價小吃", "外帶"],
+        vibe: "英專路銅板價經典小吃，出餐神快（5–10分內），月底省錢或嘴饞外帶點心超方便。",
+        tip: "均消約 80–100 元，以外帶或 1–2 人簡單享用為主。"
+      },
+      {
+        id: 35,
+        name: "樓下猴子",
+        zone: "大田寮",
+        category: "宵夜 / 餐飲",
+        avgPrice: 110,
+        portion: 2,
+        maxGroup: 6,
+        cleanliness: 2,
+        hasDiscount: false,
+        discountText: "無特別優惠資料",
+        onlinePay: true,
+        fastService: true,
+        tags: ["宵夜首選"],
+        vibe: "大田寮生活圈宵夜首選！環境乾淨整潔、出餐快速（5–10分）且支援 LINE Pay，座位寬敞可容納 5 人以上。",
+        tip: "均消約 100 元內至 160 元之間，晚上肚子餓揪團吃宵夜超方便。"
+      },
+      {
+        id: 36,
+        name: "呷呼霸佰元鍋物",
+        zone: "大田寮",
+        category: "平價小火鍋",
+        avgPrice: 205,
+        portion: 3,
+        maxGroup: 6,
+        cleanliness: 1,
+        hasDiscount: true,
+        discountText: "白飯、飲料、冰淇淋、小吃無限供應",
+        onlinePay: true,
+        fastService: true,
+        tags: ["平價小火鍋", "白飯/飲料/冰淇淋/小吃無限供應"],
+        vibe: "大田寮超高 CP 值平價小火鍋，內用白飯、飲料、冰淇淋與小吃無限供應，出餐快（5–10分）且可刷 LINE Pay。",
+        tip: "均消約 160–250 元，可容納 5 人以上聚餐。"
+      },
+      {
+        id: 37,
+        name: "圓香鍋",
+        zone: "大田寮",
+        category: "平價小火鍋",
+        avgPrice: 205,
+        portion: 3,
+        maxGroup: 6,
+        cleanliness: 1,
+        hasDiscount: true,
+        discountText: "白飯、飲料、冰淇淋、小吃無限供應",
+        onlinePay: true,
+        fastService: true,
+        tags: ["平價小火鍋", "白飯/飲料/冰淇淋/小吃無限供應"],
+        vibe: "大田寮大食量救星平價小火鍋，白飯、飲料、冰淇淋與小吃通通無限供應，出餐快（5–10分）又支援 LINE Pay。",
+        tip: "均消約 160–250 元，支援 5 人以上同行。"
+      },
+      {
+        id: 38,
+        name: "董家炒飯",
+        zone: "大田寮",
+        category: "炒飯 / 飯食",
+        avgPrice: 205,
+        portion: 3,
+        maxGroup: 6,
+        cleanliness: 1,
+        hasDiscount: true,
+        discountText: "飲料供應",
+        onlinePay: false,
+        fastService: true,
+        tags: ["炒飯", "飲料供應"],
+        vibe: "大田寮大份量炒飯，鍋氣十足、出餐快速（5–10分）並附飲料供應，想吃飽的同學很推薦。",
+        tip: "均消約 160–250 元，僅收現金，店內可容納 5 人以上。"
+      },
+      {
+        id: 39,
+        name: "淡水鴉片粉圓",
+        zone: "大田寮",
+        category: "粉圓冰沙 / 甜點 / 宵夜",
+        avgPrice: 110,
+        portion: 2,
+        maxGroup: 6,
+        cleanliness: 3,
+        hasDiscount: false,
+        discountText: "無特別優惠資料",
+        onlinePay: false,
+        fastService: true,
+        tags: ["粉圓冰沙", "甜點", "宵夜"],
+        vibe: "大田寮網美級甜點與宵夜好去處，招牌粉圓冰沙清爽 Q 彈，出餐迅速（5–10分）且座位寬敞。",
+        tip: "均消約 100 元內至 160 元之間，僅收現金。"
+      },
+      {
+        id: 40,
+        name: "大吉祥香豆富",
+        zone: "大田寮",
+        category: "麻辣鴨血 / 豆腐煲",
+        avgPrice: 110,
+        portion: 2,
+        maxGroup: 6,
+        cleanliness: 2,
+        hasDiscount: false,
+        discountText: "無特別優惠資料",
+        onlinePay: false,
+        fastService: true,
+        tags: ["豆腐鴨血"],
+        vibe: "大田寮經典人氣麻辣豆腐鴨血名店！環境乾淨整潔、出餐快速（5–10分），座位充足可容納 5 人以上。",
+        tip: "均消約 100 元內至 160 元之間，僅收現金。"
+      }
+    ];
+
+    // ==========================================
+    // 2. 狀態管理
+    // ==========================================
+    let state = {
+      zones: ["全部"],
+      budget: 400,
+      portion: 0,
+      seat: 0,
+      cleanliness: 0,
+      discount: "any",
+      onlinePay: "any",
+      fast: "any",
+      wish: "",
+      currentReportStoreId: null,
+      selectedReportTag: ""
+    };
+
+    // ==========================================
+    // 3. DOM 初始化與事件綁定
+    // ==========================================
+    document.addEventListener("DOMContentLoaded", () => {
+      initEventListeners();
+      syncZoneUI();
+      runAIRecommendation(false);
+    });
+
+    function initEventListeners() {
+      const budgetSlider = document.getElementById("budgetSlider");
+      budgetSlider.addEventListener("input", (e) => {
+        state.budget = parseInt(e.target.value, 10);
+        updateBudgetUI(state.budget);
+      });
+
+      document.querySelectorAll(".portion-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".portion-btn").forEach(b => {
+            b.classList.remove("active", "bg-macaron-pink", "shadow-cute-sm", "font-black");
+            b.classList.add("bg-white", "font-bold");
+          });
+          btn.classList.remove("bg-white", "font-bold");
+          btn.classList.add("active", "bg-macaron-pink", "shadow-cute-sm", "font-black");
+          state.portion = parseInt(btn.dataset.portion, 10);
+        });
+      });
+
+      document.querySelectorAll(".seat-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".seat-btn").forEach(b => {
+            b.classList.remove("active", "bg-macaron-purple", "shadow-cute-sm", "font-black");
+            b.classList.add("bg-white", "font-bold");
+          });
+          btn.classList.remove("bg-white", "font-bold");
+          btn.classList.add("active", "bg-macaron-purple", "shadow-cute-sm", "font-black");
+          state.seat = parseInt(btn.dataset.seat, 10);
+        });
+      });
+
+      document.querySelectorAll(".clean-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".clean-btn").forEach(b => {
+            b.classList.remove("active", "bg-macaron-mint", "shadow-cute-sm", "font-black");
+            b.classList.add("bg-white", "font-bold");
+          });
+          btn.classList.remove("bg-white", "font-bold");
+          btn.classList.add("active", "bg-macaron-mint", "shadow-cute-sm", "font-black");
+          state.cleanliness = parseInt(btn.dataset.clean, 10);
+        });
+      });
+
+      document.querySelectorAll("[data-toggle-group]").forEach(group => {
+        const key = group.dataset.toggleGroup;
+        group.querySelectorAll(".opt-pill").forEach(pill => {
+          pill.addEventListener("click", () => {
+            group.querySelectorAll(".opt-pill").forEach(p => {
+              p.classList.remove("active", "bg-macaron-ink", "text-white");
+              p.classList.add("bg-gray-100", "text-gray-600");
+            });
+            pill.classList.remove("bg-gray-100", "text-gray-600");
+            pill.classList.add("active", "bg-macaron-ink", "text-white");
+            state[key] = pill.dataset.val;
+          });
+        });
+      });
+
+      const wishInput = document.getElementById("wishInput");
+      wishInput.addEventListener("input", e => state.wish = e.target.value);
+
+      document.querySelectorAll(".quick-wish").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const text = btn.dataset.wish;
+          wishInput.value = text;
+          state.wish = text;
+          applyQuickWishPresets(text);
+          showToast("🔮", "已自動幫你套用情境條件！");
+        });
+      });
+
+      document.getElementById("aiRecommendBtn").addEventListener("click", () => {
+        closeGachaPanel(false);
+        runAIRecommendation(true);
+      });
+
+      document.getElementById("gachaTriggerBtn").addEventListener("click", () => {
+        openAndRunGacha();
+      });
+
+      document.getElementById("resetBtn").addEventListener("click", resetAllFilters);
+    }
+
+    function toggleZone(zone) {
+      if (zone === "全部") {
+        state.zones = ["全部"];
+      } else {
+        state.zones = state.zones.filter(z => z !== "全部");
+        if (state.zones.includes(zone)) {
+          state.zones = state.zones.filter(z => z !== zone);
+          if (state.zones.length === 0) state.zones = ["全部"];
+        } else {
+          state.zones.push(zone);
+        }
+      }
+      syncZoneUI();
+      const label = state.zones.includes("全部") ? "全區不拘" : state.zones.join("、");
+      showToast("🗺️", `已設定生活圈：${label}`);
+    }
+
+    function syncZoneUI() {
+      const badgeEl = document.getElementById("currentZoneBadge");
+      const insightTitleEl = document.getElementById("zoneInsightTitle");
+      const insightDescEl = document.getElementById("zoneInsightDesc");
+
+      if (state.zones.includes("全部")) {
+        badgeEl.textContent = "📍 目前已選：🌈 全區不拘";
+        insightTitleEl.textContent = ZONE_INFO["全部"].title;
+        insightDescEl.textContent = ZONE_INFO["全部"].desc;
+      } else {
+        badgeEl.textContent = `📍 目前已選：${state.zones.join("、")}`;
+        if (state.zones.length === 1) {
+          const z = state.zones[0];
+          insightTitleEl.textContent = ZONE_INFO[z].title;
+          insightDescEl.textContent = ZONE_INFO[z].desc;
+        } else {
+          insightTitleEl.textContent = `🎯 跨區聯搜：${state.zones.join(" ＋ ")}`;
+          insightDescEl.textContent = `已同時鎖定 ${state.zones.join("、")} 共 ${state.zones.length} 個生活圈！AI 將從這些區域中綜合評比最適合你的店家。`;
+        }
+      }
+
+      document.querySelectorAll(".zone-pill").forEach(btn => {
+        const z = btn.dataset.zoneBtn;
+        const isSelected = state.zones.includes(z);
+        if (isSelected) {
+          btn.classList.remove("bg-white", "text-macaron-ink");
+          btn.classList.add("active", "bg-macaron-ink", "text-white", "shadow-cute-sm");
+        } else {
+          btn.classList.remove("active", "bg-macaron-ink", "text-white", "shadow-cute-sm");
+          btn.classList.add("bg-white", "text-macaron-ink");
+        }
+      });
+
+      document.querySelectorAll(".map-zone").forEach(el => {
+        const z = el.dataset.mapZone;
+        if (state.zones.includes("全部")) {
+          el.style.opacity = "1";
+          el.classList.remove("active-zone");
+        } else if (state.zones.includes(z)) {
+          el.style.opacity = "1";
+          el.classList.add("active-zone");
+        } else {
+          el.style.opacity = "0.52";
+          el.classList.remove("active-zone");
+        }
+      });
+    }
+
+    function updateBudgetUI(val) {
+      document.getElementById("budgetValue").textContent = val;
+      const tag = document.getElementById("budgetTag");
+      if (val >= 400) {
+        tag.textContent = "🌈 預算不拘 (最高 $400)";
+        tag.className = "bg-white border-2 border-macaron-ink px-3.5 py-1 rounded-full text-sm font-black text-emerald-700";
+      } else if (val <= 100) {
+        tag.textContent = "💸 月底吃土救星";
+        tag.className = "bg-macaron-mintLight border-2 border-macaron-ink px-3.5 py-1 rounded-full text-sm font-black text-emerald-700";
+      } else if (val <= 160) {
+        tag.textContent = "✨ 小資剛剛好";
+        tag.className = "bg-white border-2 border-macaron-ink px-3.5 py-1 rounded-full text-sm font-black text-pink-600";
+      } else if (val <= 250) {
+        tag.textContent = "🍱 吃頓好的犒賞自己";
+        tag.className = "bg-macaron-yellowLight border-2 border-macaron-ink px-3.5 py-1 rounded-full text-sm font-black text-amber-700";
+      } else {
+        tag.textContent = "👑 期末考完財富自由";
+        tag.className = "bg-macaron-purpleLight border-2 border-macaron-ink px-3.5 py-1 rounded-full text-sm font-black text-purple-700";
+      }
+    }
+
+    function applyQuickWishPresets(text) {
+      if (text.includes("100元")) {
+        state.budget = 110;
+        document.getElementById("budgetSlider").value = 110;
+        updateBudgetUI(110);
+        document.querySelector('[data-portion="3"]').click();
+      } else if (text.includes("3-4人桌")) {
+        state.budget = 250;
+        document.getElementById("budgetSlider").value = 250;
+        updateBudgetUI(250);
+        document.querySelector('[data-seat="3"]').click();
+        document.querySelector('[data-clean="3"]').click();
+      } else if (text.includes("五人以上")) {
+        state.budget = 300;
+        document.getElementById("budgetSlider").value = 300;
+        updateBudgetUI(300);
+        document.querySelector('[data-seat="5"]').click();
+      }
+    }
+
+    function resetAllFilters() {
+      state = {
+        zones: ["全部"],
+        budget: 400,
+        portion: 0,
+        seat: 0,
+        cleanliness: 0,
+        discount: "any",
+        onlinePay: "any",
+        fast: "any",
+        wish: "",
+        currentReportStoreId: null,
+        selectedReportTag: ""
+      };
+      syncZoneUI();
+      document.getElementById("budgetSlider").value = 400;
+      updateBudgetUI(400);
+      document.querySelector('[data-portion="0"]').click();
+      document.querySelector('[data-seat="0"]').click();
+      document.querySelector('[data-clean="0"]').click();
+      
+      document.querySelectorAll("[data-toggle-group]").forEach(group => {
+        group.querySelector('[data-val="any"]').click();
+      });
+
+      document.getElementById("wishInput").value = "";
+      closeGachaPanel(false);
+      runAIRecommendation(false);
+      showToast("🔄", "已重設為全條件「不拘」！想吃什麼隨便挑～");
+    }
+
+    // ==========================================
+    // 4. 本地智慧評分與點評引擎 (完全無外部 API 報錯風險)
+    // ==========================================
+    function getScoredStores() {
+      return STORES_DB.map(store => {
+        let score = 65;
+        let reasons = [];
+
+        const inZone = state.zones.includes("全部") || state.zones.includes(store.zone);
+        if (!inZone) score -= 50;
+        else if (!state.zones.includes("全部")) {
+          score += 12;
+          reasons.push(`就在你指定的${store.zone}生活圈`);
+        }
+
+        if (state.budget >= 400 || store.avgPrice <= state.budget) {
+          score += 15;
+          if (state.budget < 400) {
+            reasons.push(`均消 $${store.avgPrice} 符合你的 $${state.budget} 預算`);
+          }
+        } else {
+          const diff = store.avgPrice - state.budget;
+          score -= Math.min(35, diff * 0.5);
+        }
+
+        if (state.portion === 0) {
+          score += 8;
+        } else if (store.portion === state.portion) {
+          score += 14;
+          if (state.portion === 3) reasons.push("大份量/可續飯麵絕對吃超飽");
+          if (state.portion === 1) reasons.push("份量輕巧剛好適合小鳥胃");
+        } else if (store.portion > state.portion) {
+          score += 6;
+        } else {
+          score -= 12;
+        }
+
+        if (state.seat === 0) {
+          score += 8;
+        } else if (state.seat === 1) {
+          score += 12;
+          reasons.push("1-2人用餐非常輕鬆自在");
+        } else if (state.seat === 3) {
+          if (store.maxGroup >= 4) {
+            score += 15;
+            reasons.push("有寬敞的 3-4 人桌好聊天");
+          } else {
+            score -= 22;
+          }
+        } else if (state.seat === 5) {
+          if (store.maxGroup >= 6) {
+            score += 18;
+            reasons.push("支援五人以上大桌或併桌聚餐");
+          } else {
+            score -= 30;
+          }
+        }
+
+        if (state.cleanliness === 0) {
+          score += 8;
+        } else if (store.cleanliness >= state.cleanliness) {
+          score += 12;
+          if (state.cleanliness === 3) reasons.push("冷氣涼爽且環境乾淨舒適");
+        } else {
+          score -= 16;
+        }
+
+        if (state.discount === "yes") {
+          if (store.hasDiscount) {
+            score += 12;
+            reasons.push(`享有學生優惠（${store.discountText}）`);
+          } else {
+            score -= 12;
+          }
+        }
+        if (state.onlinePay === "yes") {
+          if (store.onlinePay) {
+            score += 12;
+            reasons.push("支援行動支付不用掏零錢");
+          } else {
+            score -= 18;
+          }
+        }
+        if (state.fast === "yes") {
+          if (store.fastService) {
+            score += 12;
+            reasons.push("出餐速度快，50分鐘空堂也來得及");
+          } else {
+            score -= 15;
+          }
+        }
+
+        const wish = state.wish.trim();
+        if (wish) {
+          if ((wish.includes("飽") || wish.includes("飯") || wish.includes("麵")) && store.portion === 3) score += 15;
+          if ((wish.includes("冷氣") || wish.includes("報告") || wish.includes("乾淨") || wish.includes("聊")) && store.cleanliness === 3) score += 18;
+          if ((wish.includes("LINE") || wish.includes("line") || wish.includes("刷") || wish.includes("錢包")) && store.onlinePay) score += 18;
+          if ((wish.includes("快") || wish.includes("趕") || wish.includes("空堂")) && store.fastService) score += 15;
+          if ((wish.includes("五人") || wish.includes("5人") || wish.includes("社團") || wish.includes("慶功")) && store.maxGroup >= 6) score += 20;
+          if ((wish.includes("咖啡") || wish.includes("甜點") || wish.includes("下午茶")) && (store.category.includes("甜品") || store.category.includes("咖啡"))) score += 20;
+          const cuisineMatch = wish.match(/咖哩|拉麵|韓式|泰式/);
+          if (cuisineMatch && store.category.includes(cuisineMatch[0])) score += 25;
+        }
+
+        const matchPercent = Math.max(55, Math.min(99, Math.round(score)));
+        const aiComment = buildNaturalComment(store, reasons, wish);
+
+        return { ...store, matchPercent, reasons, aiComment };
+      });
+    }
+
+    function buildNaturalComment(store, reasons, wish) {
+      const w = wish.trim();
+
+      // 1. 根據許願池關鍵字，給出像真人學長姐的自然回應開頭
+      let opener = "";
+      if (w) {
+        if (w.includes("吃土") || w.includes("省錢") || w.includes("月底") || w.includes("便宜")) {
+          opener = store.avgPrice <= 135
+            ? `月底荷包見底選這家就對了！在${store.zone}一帶算是很佛心的價位，`
+            : `雖然不是百元銅板價，但以份量跟滿足度來說在${store.zone}很值得投資一餐，`;
+        } else if (w.includes("飽") || w.includes("餓") || w.includes("加飯")) {
+          opener = store.portion === 3
+            ? `剛下課或運動完肚子超餓的話，直接衝這家準沒錯！`
+            : `雖然沒有主打無限加飯，但整份吃下來其實滿有飽足感的，`;
+        } else if (w.includes("報告") || w.includes("討論") || w.includes("冷氣") || w.includes("讀書")) {
+          opener = store.cleanliness >= 2
+            ? `要跟組員邊吃邊聊期末報告的話，這家環境不會太吵雜又整潔，`
+            : `如果是想先快速解決一餐再去圖書館或咖啡廳討論，這家很順路，`;
+        } else if (w.includes("五人") || w.includes("5人") || w.includes("社團") || w.includes("聚餐") || w.includes("慶功")) {
+          opener = store.maxGroup >= 6
+            ? `揪整群同學或社團夥伴一起吃飯最怕沒位子，這家空間夠大不用分開坐，`
+            : `如果是三四個好友小聚一下，這家的氛圍跟餐點都很剛好，`;
+        } else if (w.includes("快") || w.includes("趕") || w.includes("空堂")) {
+          opener = store.fastService
+            ? `下一節還有課要趕的話不用擔心，這家出餐節奏很快，`
+            : `如果這堂空堂時間比較充裕，坐下來慢慢吃這家會很享受，`;
+        } else if (w.includes("LINE") || w.includes("line") || w.includes("刷")) {
+          opener = store.onlinePay
+            ? `出門只帶手機沒領錢也完全 OK，結帳直接刷 LINE Pay 超方便，`
+            : `小提醒這家目前主要還是收現金，記得先確認錢包有帶夠喔！`;
+        } else {
+          opener = `懂你現在想吃的心情～逛到${store.zone}附近時，這家是很多淡江人的口袋名單，`;
+        }
+      } else {
+        // 沒有填許願池時，依店家特色與區域切換不同口吻（避免每張卡重複同一句話）
+        const zoneOpeners = {
+          "大學城": [
+            `每次中午不知道大學城要吃什麼，走進這家基本上不會踩雷。`,
+            `在大學城這一排競爭超激烈的店裡，這家一直是不少學長姐的回訪愛店。`
+          ],
+          "水源街": [
+            `剛從商管或圖書館走出來想就近覓食，水源街這家位置超順路。`,
+            `水源街中午一到就擠滿人，這家算是在地學生很常順手買的一間。`
+          ],
+          "北新路": [
+            `想稍微遠離校門口人潮、吃頓比較從容的一餐，北新路這家很可以。`,
+            `沿著北新路走過來這家店面滿好找的，附近住戶跟淡江生都常來。`
+          ],
+          "金雞母": [
+            `金雞母這邊整體環境比較舒服，這家很適合下課後過來放鬆吃一頓。`,
+            `想在金雞母找間質感不錯、餐點又有水準的店，這家值得收進名單。`
+          ],
+          "英專路": [
+            `都走下克難坡來到英專路了，這家很適合當作逛街或搭車前的補給站。`,
+            `英專路美食一籮筐，這家是在地人跟學生族群都很買單的實力派。`
+          ],
+          "大田寮": [
+            `從側門或學府路走過來大田寮超近，晚上或下課想找吃的這家很順腳。`,
+            `大田寮這一帶藏了不少高人氣老店，這家就是淡江人幾乎都聽過的選擇。`
+          ]
+        };
+        const pool = zoneOpeners[store.zone] || [`這家在${store.zone}人氣滿穩定的，`];
+        opener = pool[store.id % pool.length];
+      }
+
+      // 2. 結合實際店家亮點與條件命中原因，組合成口語段落
+      const detailParts = [];
+      if (store.hasDiscount && store.discountText && !store.discountText.includes("無特別")) {
+        detailParts.push(`內用還有「${store.discountText}」的小確幸，對學生荷包很友善`);
+      } else if (store.portion === 3) {
+        detailParts.push(`份量給得很有誠意，不用怕吃完下午上課又餓`);
+      } else if (store.cleanliness === 3) {
+        detailParts.push(`店裡氣氛跟整潔度都很在線，拍照或坐著休息都很加分`);
+      }
+
+      if (reasons.length > 0) {
+        const picked = reasons.find(r => !r.includes("生活圈")) || reasons[0];
+        if (picked && !detailParts.some(d => d.includes(picked.slice(0, 4)))) {
+          detailParts.push(`而且${picked}`);
+        }
+      }
+
+      // 3. 收尾建議（依付款/出餐/價格給不同貼心提醒）
+      let closer = "";
+      if (store.fastService && store.onlinePay) {
+        closer = `出餐快又能用 LINE Pay，趕時間或懶得掏零錢時特別省事。`;
+      } else if (!store.onlinePay) {
+        closer = `均消大概落在 $${store.avgPrice} 左右，不過只收現金，進去前記得先翻一下錢包！`;
+      } else if (!store.fastService) {
+        closer = `餐點多是現點現做，建議挑沒那麼趕課的時段來慢慢享用。`;
+      } else {
+        closer = `平均一個人約 $${store.avgPrice} 上下，整體表現相當穩健。`;
+      }
+
+      const middle = detailParts.length > 0 ? detailParts.join("，") + "。" : `${store.vibe}`;
+      return `${opener}${middle}${closer}`;
+    }
+
+    function runAIRecommendation(scrollToResult = true) {
+      const loadingBox = document.getElementById("loadingBox");
+      const cardsContainer = document.getElementById("cardsContainer");
+      const top3HeaderBar = document.getElementById("top3HeaderBar");
+      
+      top3HeaderBar.classList.remove("hidden");
+
+      if (scrollToResult) {
+        loadingBox.classList.remove("hidden");
+        cardsContainer.classList.add("hidden");
+        document.getElementById("resultSection").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      const top3 = getScoredStores().sort((a, b) => b.matchPercent - a.matchPercent).slice(0, 3);
+
+      setTimeout(() => {
+        loadingBox.classList.add("hidden");
+        cardsContainer.classList.remove("hidden");
+        
+        document.getElementById("resultBadge").textContent = "🤖 AI 學長姐精選";
+        document.getElementById("resultTitle").textContent = state.wish ? "根據你的許願，最推薦這 3 家！" : "為你精準配對的最佳選擇！";
+        document.getElementById("resultCount").textContent = "顯示最佳匹配 Top 3";
+        
+        renderStoreCards(top3);
+        if (scrollToResult) {
+          showToast("✨", "AI 推薦分析完成！快看看哪家最對胃口");
+        }
+      }, scrollToResult ? 420 : 0);
+    }
+
+    // ==========================================
+    // 5. 今日美食盲盒機開箱體驗 (純原生彩帶特效)
+    // ==========================================
+    function triggerNativeConfetti() {
+      const colors = ['#FF9AA2', '#88D8B0', '#FFD166', '#8ECAE6', '#CDB4DB'];
+      for (let i = 0; i < 36; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti-piece";
+        piece.style.left = `${15 + Math.random() * 70}%`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDelay = `${Math.random() * 0.25}s`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 1700);
+      }
+    }
+
+    function openAndRunGacha() {
+      const panel = document.getElementById("gachaResultPanel");
+      const inner = document.getElementById("gachaInnerContent");
+      const top3HeaderBar = document.getElementById("top3HeaderBar");
+      const cardsContainer = document.getElementById("cardsContainer");
+
+      panel.classList.remove("hidden");
+      top3HeaderBar.classList.add("hidden");
+      cardsContainer.classList.add("hidden");
+      panel.scrollIntoView({ behavior: "smooth", block: "center" });
+
+      inner.innerHTML = `
+        <div class="py-7">
+          <div class="text-7xl mb-4 inline-block animate-gacha">🎁</div>
+          <h4 class="text-2xl font-black text-macaron-ink mb-1.5">正在搖出你的今日命定美食盲盒...</h4>
+          <p class="text-sm sm:text-base font-bold text-gray-600">已套用你在 Step 1 與 Step 2 設定的篩選條件！</p>
+        </div>
+      `;
+
+      const scored = getScoredStores();
+      let pool = scored.filter(s => s.matchPercent >= 72);
+      if (pool.length === 0) pool = scored;
+
+      const luckyStore = pool[Math.floor(Math.random() * pool.length)];
+      const fortunes = [
+        "🌟 【今日大吉】別再猶豫了！今天吃這家會遇到超棒的好心情！",
+        "🍀 【幸運滿點】這家完美契合你今天的胃口，快揪同學出發吧！",
+        "✨ 【能量爆棚】趕課辛苦了！吃飽這頓下午一定順利過關！"
+      ];
+      const randomFortune = fortunes[Math.floor(Math.random() * fortunes.length)];
+
+      const portionText = luckyStore.portion === 1 ? "🐥 小鳥胃剛好" : luckyStore.portion === 2 ? "🍱 正常飽足" : "🦖 大胃王/可加飯";
+      const seatText = luckyStore.maxGroup >= 6 ? "🎉 支援五人以上" : luckyStore.maxGroup >= 4 ? "🗣️ 適合3-4人桌" : "🎧 1-2人輕鬆坐";
+
+      setTimeout(() => {
+        inner.innerHTML = `
+          <div class="max-w-2xl mx-auto text-left bg-white border-4 border-macaron-ink rounded-[2rem] p-6 sm:p-7 shadow-cute">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+              <div class="flex items-center gap-2.5">
+                <span class="text-3xl">🎊</span>
+                <span class="bg-macaron-pink border-2 border-macaron-ink px-3.5 py-1 rounded-full text-sm font-black">📍 ${luckyStore.zone}</span>
+                <span class="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-sm font-bold">${luckyStore.category}</span>
+              </div>
+              <span class="text-xl font-black text-pink-600">均消 $${luckyStore.avgPrice}</span>
+            </div>
+
+            <h3 class="text-2xl sm:text-3xl font-black text-macaron-ink mb-3">${luckyStore.name}</h3>
+
+            <div class="bg-macaron-yellowLight border-2 border-macaron-ink rounded-2xl p-4 mb-4">
+              <p class="text-base font-black text-amber-950 leading-relaxed">${randomFortune}</p>
+            </div>
+
+            <p class="text-base font-bold text-gray-700 mb-4 leading-relaxed">${luckyStore.vibe}</p>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-4 text-sm font-bold">
+              <div class="bg-gray-50 border border-gray-200 rounded-2xl p-2.5 text-center">${portionText}</div>
+              <div class="bg-gray-50 border border-gray-200 rounded-2xl p-2.5 text-center">${seatText}</div>
+              <div class="bg-gray-50 border border-gray-200 rounded-2xl p-2.5 text-center col-span-2 sm:col-span-1">
+                ${luckyStore.onlinePay ? '📱 支援 LINE Pay' : '💵 僅收現金'}
+              </div>
+            </div>
+
+            <div class="bg-macaron-mintLight border-2 border-macaron-mint text-emerald-900 text-sm font-black px-4 py-2.5 rounded-2xl mb-5">
+              🏷️ 學生情報：${luckyStore.discountText}
+            </div>
+
+            <div class="flex flex-wrap gap-3">
+              <button type="button" onclick="openAndRunGacha()" class="flex-1 bg-macaron-yellow hover:bg-[#ffc642] border-2 border-macaron-ink text-macaron-ink font-black text-base py-3.5 px-5 rounded-2xl shadow-cute-yellow btn-bounce transition flex items-center justify-center gap-1.5">
+                <span>🎲 手氣不錯，再抽一顆！</span>
+              </button>
+              <button type="button" onclick="closeGachaPanel(true)" class="bg-gray-100 hover:bg-gray-200 border-2 border-macaron-ink text-macaron-ink font-bold text-base py-3.5 px-5 rounded-2xl transition">
+                改看 AI Top 3
+              </button>
+            </div>
+          </div>
+        `;
+
+        triggerNativeConfetti();
+        showToast("🎉", `盲盒開出：${luckyStore.name}！`);
+      }, 600);
+    }
+
+    function closeGachaPanel(triggerTop3 = true) {
+      document.getElementById("gachaResultPanel").classList.add("hidden");
+      document.getElementById("top3HeaderBar").classList.remove("hidden");
+      document.getElementById("cardsContainer").classList.remove("hidden");
+      if (triggerTop3) {
+        runAIRecommendation(false);
+      }
+    }
+
+    // ==========================================
+    // 6. 渲染店家結果卡片 (Top 3)
+    // ==========================================
+    function renderStoreCards(stores) {
+      const container = document.getElementById("cardsContainer");
+      container.innerHTML = "";
+
+      const zoneColors = {
+        "水源街": "bg-macaron-pinkLight border-macaron-pink text-pink-800",
+        "大學城": "bg-macaron-yellowLight border-macaron-yellow text-amber-800",
+        "北新路": "bg-macaron-mintLight border-macaron-mint text-emerald-800",
+        "金雞母": "bg-macaron-purpleLight border-macaron-purple text-purple-800",
+        "英專路": "bg-macaron-blueLight border-macaron-blue text-sky-800",
+        "大田寮": "bg-macaron-yellowLight border-macaron-pink text-rose-800"
+      };
+
+      stores.forEach((store, index) => {
+        const rankEmoji = index === 0 ? "🥇" : index === 1 ? "🥈" : "🥉";
+        const portionText = store.portion === 1 ? "🐥 小鳥胃剛好" : store.portion === 2 ? "🍱 正常飽足" : "🦖 大胃王/可加飯";
+        const seatText = store.maxGroup >= 6 ? "🎉 支援五人以上" : store.maxGroup >= 4 ? "🗣️ 適合3-4人桌" : "🎧 1-2人輕鬆坐";
+        const cleanText = store.cleanliness === 3 ? "❄️ 冷氣網美級" : store.cleanliness === 2 ? "✨ 乾淨整潔" : "🍜 接地氣小吃";
+
+        const card = document.createElement("article");
+        card.className = "bg-white border-4 border-macaron-ink rounded-[2.25rem] p-6 sm:p-7 shadow-cute transition hover:-translate-y-1 relative overflow-hidden";
+        
+        card.innerHTML = `
+          <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-2">
+                <span class="text-3xl">${rankEmoji}</span>
+                <span class="text-sm font-black px-3 py-1 rounded-full border-2 ${zoneColors[store.zone] || 'bg-gray-100'}">
+                  📍 ${store.zone}
+                </span>
+                <span class="text-sm font-bold text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
+                  ${store.category}
+                </span>
+              </div>
+              <h4 class="text-2xl sm:text-3xl font-black text-macaron-ink">${store.name}</h4>
+            </div>
+
+            <div class="flex flex-col items-end">
+              <div class="bg-macaron-ink text-white px-4 py-2 rounded-2xl font-bold text-base sm:text-lg flex items-center gap-1.5 shadow-cute-sm">
+                <span>契合度</span>
+                <span class="text-macaron-yellow text-xl font-black">${store.matchPercent}%</span>
+              </div>
+              <span class="text-sm font-black text-gray-600 mt-1.5">均消約 <span class="text-lg text-pink-600 font-black">$${store.avgPrice}</span></span>
+            </div>
+          </div>
+
+          <div class="bg-gradient-to-r from-macaron-pinkLight to-macaron-yellowLight border-2 border-macaron-ink rounded-2xl p-4 mb-4 relative">
+            <div class="flex items-start gap-3">
+              <span class="text-3xl shrink-0">🧑‍🎓</span>
+              <div>
+                <div class="text-sm font-black text-pink-700 mb-1">AI 學長姐推坑點評：</div>
+                <p class="text-base font-bold text-macaron-ink leading-relaxed">${store.aiComment}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4 text-sm font-bold">
+            <div class="bg-gray-50 border border-gray-200 rounded-2xl p-2.5 text-center">${portionText}</div>
+            <div class="bg-gray-50 border border-gray-200 rounded-2xl p-2.5 text-center">${seatText}</div>
+            <div class="bg-gray-50 border border-gray-200 rounded-2xl p-2.5 text-center">${cleanText}</div>
+            <div class="bg-gray-50 border border-gray-200 rounded-2xl p-2.5 text-center">
+              ${store.onlinePay ? '📱 支援 LINE Pay' : '💵 僅收現金'}
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 mb-5">
+            ${store.hasDiscount ? `
+              <span class="bg-macaron-mintLight border-2 border-macaron-mint text-emerald-900 text-sm font-black px-3.5 py-1.5 rounded-full">
+                🏷️ ${store.discountText}
+              </span>
+            ` : ''}
+            ${store.fastService ? `
+              <span class="bg-macaron-yellowLight border-2 border-macaron-yellow text-amber-900 text-sm font-black px-3.5 py-1.5 rounded-full">
+                ⚡ 空堂快速出餐
+              </span>
+            ` : ''}
+            ${store.tags.map(t => `
+              <span class="bg-gray-100 text-gray-700 text-sm font-bold px-3 py-1.5 rounded-full">#${t}</span>
+            `).join('')}
+          </div>
+
+          <div class="pt-4 border-t-2 border-dashed border-gray-200 flex flex-wrap items-center justify-between gap-3 text-sm">
+            <div class="text-gray-600 font-bold flex items-center gap-1.5 flex-1 min-w-[220px]">
+              <span>⚠️</span>
+              <span><strong>小提醒：</strong>${store.tip}</span>
+            </div>
+            
+            <button type="button" onclick="openReportModal(${store.id}, '${store.name}')" class="shrink-0 bg-gray-100 hover:bg-macaron-blueLight border border-gray-300 hover:border-macaron-ink text-macaron-ink font-bold px-4 py-2 rounded-xl transition flex items-center gap-1.5">
+              <span>📝 回報更新</span>
+            </button>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    // ==========================================
+    // 7. 學生情報回報彈窗與 Toast 提示
+    // ==========================================
+    function openReportModal(storeId, storeName) {
+      state.currentReportStoreId = storeId;
+      state.selectedReportTag = "";
+      document.getElementById("reportStoreName").textContent = storeName;
+      document.getElementById("reportNote").value = "";
+      document.querySelectorAll(".report-tag").forEach(btn => {
+        btn.classList.remove("bg-macaron-yellowLight", "border-macaron-ink");
+        btn.classList.add("border-gray-300");
+      });
+      const modal = document.getElementById("reportModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeReportModal() {
+      const modal = document.getElementById("reportModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function selectReportTag(btn, tagText) {
+      document.querySelectorAll(".report-tag").forEach(b => {
+        b.classList.remove("bg-macaron-yellowLight", "border-macaron-ink");
+        b.classList.add("border-gray-300");
+      });
+      btn.classList.remove("border-gray-300");
+      btn.classList.add("bg-macaron-yellowLight", "border-macaron-ink");
+      state.selectedReportTag = tagText;
+    }
+
+    function submitReport() {
+      const note = document.getElementById("reportNote").value.trim();
+      if (!state.selectedReportTag && !note) {
+        showToast("🤔", "請先點選一個回報項目或輸入說明喔！");
+        return;
+      }
+      closeReportModal();
+      showToast("💖", "感謝淡江熱心同學回報！情報已同步給大家～");
+    }
+
+    let toastTimer;
+    function showToast(icon, msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastIcon").textContent = icon;
+      document.getElementById("toastMsg").textContent = msg;
+      toast.classList.remove("opacity-0");
+      toast.classList.add("opacity-100");
+      
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("opacity-100");
+        toast.classList.add("opacity-0");
+      }, 3000);
+    }
+
+    // ==========================================
+    // 8. 社群實測搜尋跳轉 & 全站問題/店家修改回報
+    // ==========================================
+    function getComposedSocialKeyword() {
+      const topic = document.getElementById("socialTopicSelect").value;
+      const extra = document.getElementById("socialExtraInput").value.trim();
+      return extra ? `${topic} ${extra}` : topic;
+    }
+
+    function updateSocialKeywordPreview() {
+      document.getElementById("socialPreviewText").textContent = getComposedSocialKeyword();
+    }
+
+    function launchSocialSearch(platform) {
+      const keyword = getComposedSocialKeyword();
+      const encoded = encodeURIComponent(keyword);
+      const url = platform === "dcard"
+        ? `https://www.dcard.tw/search?query=${encoded}`
+        : `https://www.threads.net/search?q=${encoded}`;
+
+      showToast("🔍", `正在前往 ${platform === "dcard" ? "Dcard" : "Threads"} 搜尋「${keyword}」...`);
+      window.open(url, "_blank");
+    }
+
+    function updateGlobalReportFormUI() {
+      const type = document.getElementById("globalReportType").value;
+      const targetLabel = document.getElementById("globalTargetLabel");
+      const targetInput = document.getElementById("globalTargetInput");
+      const detailInput = document.getElementById("globalDetailInput");
+
+      if (type === "web_bug") {
+        targetLabel.textContent = "🖥️ 發生問題的頁面或功能（選填）";
+        targetInput.placeholder = "例如：Step 1 地圖按鈕、手機版畫面跑版";
+        targetInput.required = false;
+        detailInput.placeholder = "請簡單描述遇到的網頁問題，例如：點選「水源街」後沒有順利篩選...";
+      } else {
+        targetLabel.textContent = "🏪 店家名稱 / 所在生活圈";
+        targetInput.placeholder = "例如：水源街 阿婆乾麵（或想推薦的新店名）";
+        targetInput.required = true;
+        detailInput.placeholder = "請描述要修改的資訊，例如：已新增 LINE Pay、均消調漲為 95 元，或推薦新增這家店...";
+      }
+    }
+
+    function handleGlobalFeedback(event) {
+      event.preventDefault();
+      const type = document.getElementById("globalReportType").value;
+      const typeName = type === "web_bug" ? "網頁問題回報" : "店家修改需求";
+      
+      document.getElementById("globalFeedbackForm").reset();
+      updateGlobalReportFormUI();
+      showToast("📮", `已收到你的「${typeName}」，感謝讓淡江美食雷達更好用！`);
+    }
+  </script>
+</body>
+</html>
