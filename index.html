@@ -238,87 +238,77 @@
         
         <!-- 左側 (6欄)：手繪風淡江周邊可愛地圖 -->
         <div class="lg:col-span-6">
-          <div class="relative w-full max-w-[470px] mx-auto aspect-square bg-[#F4F9F4] border-4 border-macaron-ink rounded-[2rem] overflow-hidden p-2.5 shadow-inner">
+          <div class="relative w-full max-w-[470px] mx-auto aspect-square bg-[#F4F9F4] border-4 border-macaron-ink rounded-[2rem] p-2.5 shadow-inner z-20">
             <svg viewBox="0 0 400 400" class="w-full h-full select-none">
-              <path d="M 40 350 Q 150 280 200 200 T 360 60" fill="none" stroke="#E2E8F0" stroke-width="18" stroke-linecap="round"/>
-              <path d="M 60 120 Q 200 180 340 280" fill="none" stroke="#E2E8F0" stroke-width="14" stroke-linecap="round"/>
-              <path d="M 110 290 L 145 255" stroke="#CBD5E1" stroke-width="6" stroke-dasharray="4 4"/>
-              <text x="76" y="305" font-size="12" font-weight="800" fill="#64748B" transform="rotate(-35 76 305)">克難坡階梯</text>
-
               <!-- 1. 北新路 -->
               <g class="map-zone" data-map-zone="北新路" onclick="toggleZone('北新路')" tabindex="-1">
-                <rect class="zone-bg" x="24" y="24" width="158" height="84" rx="22" fill="#88D8B0" stroke="#3D3447" stroke-width="2.5"/>
-                <text x="103" y="61" text-anchor="middle" font-size="16" font-weight="900" fill="#3D3447">🛣️ 北新路</text>
-                <text x="103" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="#3D3447">連鎖 / 暖心家常</text>
+                <rect class="zone-bg" x="32" y="34" width="156" height="92" rx="24" fill="#88D8B0" stroke="#3D3447" stroke-width="2.5"/>
+                <text x="110" y="80" text-anchor="middle" font-size="19" font-weight="900" fill="#3D3447" dominant-baseline="middle">北新路</text>
                 <g class="selected-badge">
-                  <circle cx="174" cy="31" r="13" fill="#FFD166" stroke="#3D3447" stroke-width="2"/>
-                  <text x="174" y="36" text-anchor="middle" font-size="13" font-weight="900" fill="#3D3447">✓</text>
+                  <circle cx="180" cy="42" r="13" fill="#FFD166" stroke="#3D3447" stroke-width="2"/>
+                  <text x="180" y="47" text-anchor="middle" font-size="13" font-weight="900" fill="#3D3447">✓</text>
                 </g>
               </g>
 
               <!-- 2. 金雞母 -->
               <g class="map-zone" data-map-zone="金雞母" onclick="toggleZone('金雞母')" tabindex="-1">
-                <rect class="zone-bg" x="212" y="42" width="164" height="86" rx="24" fill="#CDB4DB" stroke="#3D3447" stroke-width="2.5"/>
-                <text x="294" y="80" text-anchor="middle" font-size="16" font-weight="900" fill="#3D3447">🐔 金雞母社區</text>
-                <text x="294" y="103" text-anchor="middle" font-size="12" font-weight="700" fill="#3D3447">聚餐 / 咖啡 / 網美</text>
+                <rect class="zone-bg" x="212" y="34" width="156" height="92" rx="24" fill="#CDB4DB" stroke="#3D3447" stroke-width="2.5"/>
+                <text x="290" y="80" text-anchor="middle" font-size="19" font-weight="900" fill="#3D3447" dominant-baseline="middle">金雞母</text>
                 <g class="selected-badge">
-                  <circle cx="368" cy="49" r="13" fill="#FFD166" stroke="#3D3447" stroke-width="2"/>
-                  <text x="368" y="54" text-anchor="middle" font-size="13" font-weight="900" fill="#3D3447">✓</text>
+                  <circle cx="360" cy="42" r="13" fill="#FFD166" stroke="#3D3447" stroke-width="2"/>
+                  <text x="360" y="47" text-anchor="middle" font-size="13" font-weight="900" fill="#3D3447">✓</text>
                 </g>
-              </g>
-
-              <!-- 中心地標：淡江大學校園 -->
-              <g>
-                <circle cx="200" cy="200" r="64" fill="#FFFDF9" stroke="#3D3447" stroke-width="3" stroke-dasharray="6 4"/>
-                <circle cx="200" cy="200" r="54" fill="#FFE5EC"/>
-                <text x="200" y="194" text-anchor="middle" font-size="17" font-weight="900" fill="#3D3447">🏫 淡江大學</text>
-                <text x="200" y="216" text-anchor="middle" font-size="12" font-weight="800" fill="#E57A84">宮燈大道 / 商管</text>
               </g>
 
               <!-- 3. 大學城 -->
               <g class="map-zone" data-map-zone="大學城" onclick="toggleZone('大學城')" tabindex="-1">
-                <rect class="zone-bg" x="14" y="152" width="120" height="90" rx="22" fill="#FFD166" stroke="#3D3447" stroke-width="2.5"/>
-                <text x="74" y="191" text-anchor="middle" font-size="16" font-weight="900" fill="#3D3447">🍱 大學城</text>
-                <text x="74" y="214" text-anchor="middle" font-size="12" font-weight="700" fill="#3D3447">高CP值 / 大份量</text>
+                <rect class="zone-bg" x="32" y="154" width="156" height="92" rx="24" fill="#FFD166" stroke="#3D3447" stroke-width="2.5"/>
+                <text x="110" y="200" text-anchor="middle" font-size="19" font-weight="900" fill="#3D3447" dominant-baseline="middle">大學城</text>
                 <g class="selected-badge">
-                  <circle cx="126" cy="159" r="13" fill="#FF9AA2" stroke="#3D3447" stroke-width="2"/>
-                  <text x="126" y="164" text-anchor="middle" font-size="13" font-weight="900" fill="#3D3447">✓</text>
+                  <circle cx="180" cy="162" r="13" fill="#FF9AA2" stroke="#3D3447" stroke-width="2"/>
+                  <text x="180" y="167" text-anchor="middle" font-size="13" font-weight="900" fill="#3D3447">✓</text>
                 </g>
               </g>
 
               <!-- 4. 水源街 -->
               <g class="map-zone" data-map-zone="水源街" onclick="toggleZone('水源街')" tabindex="-1">
-                <rect class="zone-bg" x="244" y="206" width="140" height="88" rx="24" fill="#FF9AA2" stroke="#3D3447" stroke-width="2.5"/>
-                <text x="314" y="245" text-anchor="middle" font-size="16" font-weight="900" fill="#3D3447">💧 水源街</text>
-                <text x="314" y="268" text-anchor="middle" font-size="12" font-weight="700" fill="#3D3447">一級戰區 / 宵夜</text>
+                <rect class="zone-bg" x="212" y="154" width="156" height="92" rx="24" fill="#FF9AA2" stroke="#3D3447" stroke-width="2.5"/>
+                <text x="290" y="200" text-anchor="middle" font-size="19" font-weight="900" fill="#3D3447" dominant-baseline="middle">水源街</text>
                 <g class="selected-badge">
-                  <circle cx="376" cy="213" r="13" fill="#FFD166" stroke="#3D3447" stroke-width="2"/>
-                  <text x="376" y="218" text-anchor="middle" font-size="13" font-weight="900" fill="#3D3447">✓</text>
+                  <circle cx="360" cy="162" r="13" fill="#FFD166" stroke="#3D3447" stroke-width="2"/>
+                  <text x="360" y="167" text-anchor="middle" font-size="13" font-weight="900" fill="#3D3447">✓</text>
                 </g>
               </g>
 
               <!-- 5. 英專路 -->
               <g class="map-zone" data-map-zone="英專路" onclick="toggleZone('英專路')" tabindex="-1">
-                <rect class="zone-bg" x="20" y="304" width="164" height="78" rx="22" fill="#8ECAE6" stroke="#3D3447" stroke-width="2.5"/>
-                <text x="102" y="339" text-anchor="middle" font-size="15" font-weight="900" fill="#3D3447">🏮 英專路夜市</text>
-                <text x="102" y="362" text-anchor="middle" font-size="12" font-weight="700" fill="#3D3447">下山逛街 / 小吃多</text>
+                <rect class="zone-bg" x="32" y="274" width="156" height="92" rx="24" fill="#8ECAE6" stroke="#3D3447" stroke-width="2.5"/>
+                <text x="110" y="311" text-anchor="middle" font-size="19" font-weight="900" fill="#3D3447" dominant-baseline="middle">英專路</text>
+                <text x="110" y="335" text-anchor="middle" font-size="12" font-weight="700" fill="#3D3447" dominant-baseline="middle">經克難坡</text>
                 <g class="selected-badge">
-                  <circle cx="176" cy="311" r="13" fill="#FFD166" stroke="#3D3447" stroke-width="2"/>
-                  <text x="176" y="316" text-anchor="middle" font-size="13" font-weight="900" fill="#3D3447">✓</text>
+                  <circle cx="180" cy="282" r="13" fill="#FFD166" stroke="#3D3447" stroke-width="2"/>
+                  <text x="180" y="287" text-anchor="middle" font-size="13" font-weight="900" fill="#3D3447">✓</text>
                 </g>
               </g>
 
               <!-- 6. 大田寮 -->
               <g class="map-zone" data-map-zone="大田寮" onclick="toggleZone('大田寮')" tabindex="-1">
-                <rect class="zone-bg" x="206" y="316" width="174" height="70" rx="22" fill="#FFCAD4" stroke="#3D3447" stroke-width="2.5"/>
-                <text x="293" y="347" text-anchor="middle" font-size="15" font-weight="900" fill="#3D3447">🏘️ 大田寮</text>
-                <text x="293" y="369" text-anchor="middle" font-size="12" font-weight="700" fill="#3D3447">小火鍋 / 鴨血 / 宵夜</text>
+                <rect class="zone-bg" x="212" y="274" width="156" height="92" rx="24" fill="#FFCAD4" stroke="#3D3447" stroke-width="2.5"/>
+                <text x="290" y="320" text-anchor="middle" font-size="19" font-weight="900" fill="#3D3447" dominant-baseline="middle">大田寮</text>
                 <g class="selected-badge">
-                  <circle cx="372" cy="323" r="13" fill="#FFD166" stroke="#3D3447" stroke-width="2"/>
-                  <text x="372" y="328" text-anchor="middle" font-size="13" font-weight="900" fill="#3D3447">✓</text>
+                  <circle cx="360" cy="282" r="13" fill="#FFD166" stroke="#3D3447" stroke-width="2"/>
+                  <text x="360" y="287" text-anchor="middle" font-size="13" font-weight="900" fill="#3D3447">✓</text>
                 </g>
               </g>
             </svg>
+            <!-- 地圖懸停提示泡泡（白色微透明、圓邊長方形、下方漫畫箭頭、文字置中、單行不換行、最上層） -->
+            <div id="mapTooltip" class="hidden absolute z-50 pointer-events-none bg-white/92 backdrop-blur-sm text-macaron-ink px-4 py-2.5 rounded-2xl shadow-lg border-2 border-macaron-ink/25 w-max leading-snug text-center transition-opacity duration-150" style="transform: translate(-50%, -100%);">
+              <div id="mapTooltipTitle" class="font-black text-base text-amber-600 mb-1 text-center whitespace-nowrap"></div>
+              <div id="mapTooltipDesc" class="text-macaron-ink text-sm font-bold text-center whitespace-nowrap"></div>
+              <!-- 漫畫對話框下方小箭頭（外框 + 白色內填） -->
+              <div class="absolute left-1/2 -translate-x-1/2 -bottom-[10px] w-0 h-0 border-l-[9px] border-l-transparent border-r-[9px] border-r-transparent border-t-[10px] border-t-macaron-ink/25"></div>
+              <div class="absolute left-1/2 -translate-x-1/2 -bottom-[7px] w-0 h-0 border-l-[7px] border-l-transparent border-r-[7px] border-r-transparent border-t-[8px] border-t-white/95"></div>
+            </div>
           </div>
         </div>
 
@@ -1510,6 +1500,7 @@
     // ==========================================
     document.addEventListener("DOMContentLoaded", () => {
       initEventListeners();
+      initMapTooltips();
       syncZoneUI();
       runAIRecommendation(false);
     });
@@ -1595,6 +1586,50 @@
       });
 
       document.getElementById("resetBtn").addEventListener("click", resetAllFilters);
+    }
+
+
+    const MAP_TOOLTIPS = {
+      "水源街": { title: "水源街二段", desc: "近圖書館、外語大樓、女宿、活動中心" },
+      "金雞母": { title: "金雞母", desc: "近工館、商館大樓" },
+      "大田寮": { title: "大田寮", desc: "近體育館、操場、化學館、游泳館" },
+      "大學城": { title: "大學城", desc: "近商館大樓、文學館、體育館" },
+      "北新路": { title: "北新路", desc: "近商館大樓、文學館、體育館" },
+      "英專路": { title: "英專路（經克難坡）", desc: "近宮燈大道、行政大樓" }
+    };
+
+    function initMapTooltips() {
+      const tooltip = document.getElementById("mapTooltip");
+      const titleEl = document.getElementById("mapTooltipTitle");
+      const descEl = document.getElementById("mapTooltipDesc");
+      if (!tooltip) return;
+      const container = tooltip.parentElement;
+
+      document.querySelectorAll(".map-zone").forEach(zoneEl => {
+        const key = zoneEl.dataset.mapZone;
+        const info = MAP_TOOLTIPS[key];
+        if (!info) return;
+
+        zoneEl.addEventListener("mouseenter", () => {
+          titleEl.textContent = info.title;
+          descEl.textContent = info.desc;
+          tooltip.classList.remove("hidden");
+
+          const bgRect = zoneEl.querySelector(".zone-bg") || zoneEl;
+          const zoneRect = bgRect.getBoundingClientRect();
+          const containerRect = container.getBoundingClientRect();
+
+          const centerX = zoneRect.left - containerRect.left + zoneRect.width / 2;
+          const topY = zoneRect.top - containerRect.top - 10;
+
+          tooltip.style.left = `${centerX}px`;
+          tooltip.style.top = `${topY}px`;
+        });
+
+        zoneEl.addEventListener("mouseleave", () => {
+          tooltip.classList.add("hidden");
+        });
+      });
     }
 
     function toggleZone(zone) {
